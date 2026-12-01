@@ -368,6 +368,7 @@ class Audit:
             self.error(source, "expected exactly five unique known workbook IDs")
             return
         asins, product_keys = {}, {}
+        unavailable_asins = set()
         for product in products:
             for key in ("slug", "product", "name", "pb", "kindle"):
                 if not isinstance(product.get(key), str) or not product[key]:
@@ -378,6 +379,14 @@ class Audit:
                 if not re.fullmatch(r"[A-Z0-9]{10}", asin) or asin in asins:
                     self.error(source, f"invalid or repeated ASIN {asin!r}")
                 asins[asin] = (product["id"], format_name)
+            kindle_link_enabled = product.get("kindle_link_enabled", True)
+            if not isinstance(kindle_link_enabled, bool):
+                self.error(source, f"{product['id']} kindle_link_enabled must be a boolean")
+                return
+            formats = (("pb", "Paperback"), ("kindle", "EBook"))
+            if not kindle_link_enabled:
+                unavailable_asins.add(product["kindle"])
+                formats = formats[:1]
             product_keys[product["product"]] = product["pb"]
             product_keys[product["product"] + "_kindle"] = product["kindle"]
             paths = ["aviation-workbooks/index.html", f"aviation-workbooks/{product['slug']}/index.html"]
@@ -386,17 +395,16 @@ class Audit:
                 if not page:
                     self.error(source, f"missing workbook page {relative}")
                     continue
-                for kind in ("pb", "kindle"):
+                for kind, schema_format in formats:
                     expected_asin = product[kind]
                     expected_key = product["product"] + ("_kindle" if kind == "kindle" else "")
                     matches = [a for a in page.anchors if a.attrs.get("data-product") == expected_key and urlsplit(a.attrs.get("href", "")).path == "/dp/" + expected_asin]
                     label = "kindle" if kind == "kindle" else "paperback"
                     if not any(label in (a.text + " " + a.attrs.get("aria-label", "")).lower() for a in matches):
                         self.error(relative, f"missing correctly labeled {product['id']} {label} link to {expected_asin}")
-                if relative != paths[0]:
-                    books = [n for n in self.structured.get(relative, []) if n.get("@type") == "Book"]
-                    for kind, schema_format in (("pb", "Paperback"), ("kindle", "EBook")):
-                        if not any(n.get("url") == "https://www.amazon.com/dp/" + product[kind] and n.get("bookFormat", "").endswith("/" + schema_format) for n in books):
+                    if relative != paths[0]:
+                        books = [n for n in self.structured.get(relative, []) if n.get("@type") == "Book"]
+                        if not any(n.get("url") == "https://www.amazon.com/dp/" + expected_asin and n.get("bookFormat", "").endswith("/" + schema_format) for n in books):
                             self.error(relative, f"Book JSON-LD lacks matching {kind} ASIN/format")
             self.stats["workbooks"] += 1
         for page in self.pages.values():
@@ -408,6 +416,8 @@ class Audit:
                 if not match:
                     continue
                 asin = match.group(1)
+                if asin in unavailable_asins:
+                    self.error(page.relative, f"purchase link for unavailable edition {asin}", anchor.line)
                 product_key = anchor.attrs.get("data-product")
                 if product_key in product_keys and asin != product_keys[product_key]:
                     self.error(page.relative, f"{product_key} points to {asin}, expected {product_keys[product_key]}", anchor.line)
@@ -419,6 +429,12 @@ class Audit:
                     if "kindle" in label and "paperback" not in label and expected_format != "kindle":
                         self.error(page.relative, f"Kindle label points to paperback ASIN {asin}", anchor.line)
                     self.stats["amazon_identity_links"] += 1
+        unavailable_urls = {"https://www.amazon.com/dp/" + asin for asin in unavailable_asins}
+        for relative, nodes in self.structured.items():
+            for node in nodes:
+                url = node.get("url")
+                if isinstance(url, str) and url in unavailable_urls:
+                    self.error(relative, f"JSON-LD links to an unavailable edition: {url}")
 
     def check_page_registry(self):
         source = "data/pages.json"

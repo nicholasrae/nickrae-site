@@ -22,15 +22,15 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 - [Free IFR Oral Exam Scenario Pack](https://nickrae.net/ifr-scenario-pack/) — free 10-card IFR oral exam scenario PDF, available directly with no email required; source-anchored study aid with chart-specific traps intentionally excluded
 - [IFR Oral Exam Scenarios](https://nickrae.net/blog/ifr-oral-exam-scenarios.html) — 10-question blog bridge using the rule-risk-action framework for instrument oral practice
 - [The Non-Developer's OpenClaw Playbook](https://nickrae.net/openclaw-playbook/) — background AI-operations kit built from documented 2026 OpenClaw operation; the runtime is no longer presented as current
-- [FeedFare](https://nickrae.net/feedfare/) — native iPhone/iPad app for iOS/iPadOS 17 or later. Walk to earn minutes for selected apps; Apple Health supplies step counts, optional Motion supplies live steps, and Screen Time provides selected-app protection with permission. One-time US $4.99 download with the full native app included and no required subscription; regional prices are shown on the App Store. Protection depends on authorization and system behavior.
-- [Inflection Point](https://nickrae.net/inflection-point/) — now available on iPhone and iPad; guided reflection, planning, and journaling
+- [FeedFare](https://nickrae.net/feedfare/) — free download for iPhone and iPad on iOS/iPadOS 27 or later. Walk to earn minutes for selected apps with Screen Time permission. Three timed sessions are included. One-time Full Access is US $4.99. Customers who bought the earlier paid app retain Full Access.
+- [Inflection Point](https://nickrae.net/inflection-point/) — guided reflection, planning and journaling for iPhone and iPad on iOS/iPadOS 27 or later. Draft a first-day plan for free. One-time Lifetime Access is US $14.99 and unlocks saving the plan and using the daily practice.
 - [Apps & Books](https://nickrae.net/apps-books/) — four App Store apps, five aviation workbooks, seven word-search paperbacks, and links to related projects
 
 ## Blog Posts
 
 - [FAA MedGuide: What Pilots Should Know](https://nickrae.net/blog/faa-medguide-pilot-medication-guide.html) — October 22, 2026 source-linked explanation of the official medication reference, its limits and individualized AME/clinician questions; educational, not medical advice or individual clearance
 - [Pilot AI Tools: A Directory I Built for Aviation Study](https://nickrae.net/blog/pilot-ai-tools-directory.html) — October 17, 2026 introduction to the directory, its comparison approach, source and review-date limits, and the author’s overlapping workbook interests
-- [FeedFare is live: Walk first. Scroll later.](https://nickrae.net/blog/feedfare-launch.html) — October 5, 2026 launch story for Nick Rae's native iPhone/iPad app: choose protected apps, earn minutes from steps, and unlock one app for a timed session. US $4.99 one-time download with full native access; requires iOS/iPadOS 17 or later.
+- [FeedFare is live: Walk first. Scroll later.](https://nickrae.net/blog/feedfare-launch.html) — October 5, 2026 launch story with a link to current access and device requirements.
 - [How to Study for Your Instrument Checkride When You Work Full-Time](https://nickrae.net/blog/instrument-checkride-full-time.html) — source-first ground-study workflow and adaptable weekly schedule for full-time workers; study aid, not flight instruction
 - [IFR Oral Exam Scenarios: 10 Questions That Prove Whether You Understand the Rating](https://nickrae.net/blog/ifr-oral-exam-scenarios.html) — bridge article for instrument students; routes to the free IFR scenario pack and aviation workbook shelf
 - [How I Turned OpenClaw Into an AI Operations System — 2026 Archive](https://nickrae.net/blog/openclaw-personal-ai-operations-system.html)
@@ -49,9 +49,9 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 
 ## Apps
 
-- [Seed & Bloom](https://apps.apple.com/us/app/seed-bloom-garden-puzzles/id6824600449) — 30 garden puzzles, including six Master Gardener challenges; iPhone and iPad, iOS/iPadOS 27 or later. One-time paid download; no verified revenue or funding contribution.
-- [FeedFare — Earn Screen Time](https://apps.apple.com/us/app/feedfare-earn-screen-time/id6758923557) — now available: native walking-to-earn app with timed access to selected apps through Screen Time. US $4.99 one-time download; full native access with no in-app paywall, trial, or subscription. Existing owners receive full native access when they install the update on a supported device. Previous subscription plans have been retired and no longer renew.
-- [Inflection Point](https://apps.apple.com/us/app/inflection-point/id6759310530) — available for iPhone and iPad with iOS/iPadOS 26 or later. Free to download, with a one-time lifetime unlock and no subscription.
+- [Seed & Bloom](https://apps.apple.com/us/app/seed-bloom-garden-puzzles/id6824600449) — 30 garden puzzles, including six Master Gardener challenges. US $2.99 for iPhone and iPad on iOS/iPadOS 26 or later. No verified revenue or funding contribution.
+- [FeedFare — Earn Screen Time](https://apps.apple.com/us/app/feedfare-earn-screen-time/id6758923557) — free download with three included timed sessions and a US $4.99 one-time Full Access purchase. The adjustable default is 250 steps for five minutes. Requires iOS/iPadOS 27 or later.
+- [Inflection Point](https://apps.apple.com/us/app/inflection-point/id6759310530) — free first-day plan draft. US $14.99 one-time Lifetime Access to save the plan and use the ongoing practice. Requires iOS/iPadOS 27 or later.
 - [Referee Play Clock](https://apps.apple.com/us/app/referee-play-clock/id6833305858) — 40- and 25-second football play clocks and a one-minute team timeout on Apple Watch with watchOS 10 or later. The optional iPhone companion requires iOS 26 or later.
 
 ## Current Revenue Proof
@@ -66,10 +66,10 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 
 ## Aviation Workbooks (Amazon KDP)
 
-These landing pages explain scope and previews, with separate paperback and Kindle links. Confirm the selected edition, price and availability on Amazon; source-manuscript pagination can differ from retail editions.
+These landing pages explain scope and previews and link to available editions. Source-manuscript pagination can differ from retail editions.
 
 - [Private Pilot License Workbook](https://nickrae.net/aviation-workbooks/private-pilot/) — PPL knowledge and oral-exam study, an authentic diversion exercise and free oral scenario cards; paperback and Kindle
-- [Instrument Rating Workbook](https://nickrae.net/aviation-workbooks/instrument-rating/) — IFR ground study, a dual-VOR question with source context and a free scenario-pack route; paperback and Kindle
+- [Instrument Rating Workbook](https://nickrae.net/aviation-workbooks/instrument-rating/) — IFR ground study, a dual-VOR question with source context and a free scenario-pack route. Paperback available. The U.S. Kindle listing is temporarily unavailable.
 - [The Complete Commercial Pilot Workbook](https://nickrae.net/aviation-workbooks/commercial-pilot/) — ASEL commercial preparation, written and oral study, judgment scenarios and a manuscript sample; paperback and Kindle
 - [Multi-Engine Add-On Rating Workbook](https://nickrae.net/aviation-workbooks/multi-engine/) — PA-44-focused add-on study, Vmc, one-engine-inoperative reasoning and manuscript excerpts; paperback and Kindle
 - [Clearance to Confidence: VFR Radio Calls Workbook](https://nickrae.net/aviation-workbooks/vfr-radio/) — call-building, simulated ATC exchanges, readbacks and out-loud ground practice; paperback and Kindle
