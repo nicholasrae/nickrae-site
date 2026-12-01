@@ -2,7 +2,7 @@
 
 > Commercial pilot and aviation workbook author based in Merced, CA. Publishing FAA-aligned pilot study workbooks on Amazon KDP while building side income to fund flight hours toward a flying career.
 
-Summary refreshed November 1, 2026. Historical flight-hour and revenue figures below retain their stated source dates; they are not live totals.
+Flight Funded summary refreshed December 1, 2026. Historical flight-hour and revenue figures below retain their stated source dates.
 
 ## About
 
@@ -14,7 +14,7 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 - [About Nick Rae](https://nickrae.net/about/) — commercial airplane single- and multi-engine land pilot with instrument rating; workbook-author background and dated Flight Funded context
 - [Blog](https://nickrae.net/blog/)
 - [Flight Resume](https://nickrae.net/Nicholas_Rae_Flight_Resume.pdf) — current generic one-page pilot resume with verified 393.1 TT, 274.6 PIC, 311.7 C172, and 221.6 C172 PIC
-- [Flight Funded](https://nickrae.net/flight-funded/) — KDP tracking refreshed November 1, 2026: 216 tracked full-catalog books; 207 aviation units / $1,826.24 USD + €71.47 EUR + A$9.49 in tracked aviation royalties. September 29 checkpoint plus October once, replacing the earlier October snapshot; not a fresh full-range export. October royalty and Orders exports agree on 26 net paid aviation units (24 paperbacks, 2 eBooks) / $232.01 USD, 0 refunds and 391 normalized pages read. Paid royalty rows run October 1–27; page reads through October 28. Kindle Unlimited earnings are N/A, not zero. Royalties are not deposits, profit or Amazon Ads attribution; settled payouts remain unverified. Flight hours remain dated October 2 and the historical pace June 25, 2026.
+- [Flight Funded](https://nickrae.net/flight-funded/) — Nov 30, 2026 KDP snapshot added 20 processed aviation copies and $183.50 USD in estimated book royalties. Running totals are 236 tracked copies across the full catalog and 227 aviation copies, with $2,009.74 USD in tracked aviation royalties and separate totals of €71.47 EUR and A$9.49 AUD. Flight hours remain dated Oct 2 and the historical pace June 25, 2026.
 - [Aviation Pilot Workbooks](https://nickrae.net/aviation-workbooks/) — FAA-aligned workbooks for private pilot, instrument, commercial, multi-engine, and VFR radio calls
 - [Instrument workbook sample](https://nickrae.net/aviation-workbooks/#instrument-sample) — Exercise 2.6, item 2 only: dual VOR check question and original answer, accessible HTML plus one-page PDF; First Edition 2026, Version 1.0 (February 2026), paperback interior PDF pages 46 and 153; this excerpt checked September 10, 2026 against 14 CFR 91.171(c) and FAA AIM 1-1-4, not a full-book review
 - [Free PPL Oral Scenario Cards](https://nickrae.net/aviation-workbooks/private-pilot/#free-ppl-cards) — five free private-pilot oral scenario cards delivered as a PDF after email confirmation through Kit; separate from the workbook and the paid 50-card deck
@@ -56,7 +56,8 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 
 ## Current Revenue Proof
 
-- KDP tracking refreshed November 1, 2026: 216 tracked full-catalog books; 207 aviation units / $1,826.24 USD + €71.47 EUR + A$9.49 in tracked aviation royalties. September 29 checkpoint plus October once, replacing the earlier October snapshot; not a fresh full-range export. October royalty and Orders exports agree on 26 net paid aviation units (24 paperbacks, 2 eBooks) / $232.01 USD, 0 refunds and 391 normalized pages read. Paid royalty rows run October 1–27; page reads through October 28. Kindle Unlimited earnings are N/A, not zero. Royalties are not deposits, profit or Amazon Ads attribution; settled payouts remain unverified. Four September-ordered paperback units / $38.36 USD were processed in October and remain in October royalties; order dates and processing dates are different clocks. Separate campaign CSV has account-owner-confirmed October 1–31 dates (not encoded in the file): $108.72 spend, 11 attributed purchases, $230.06 retail sales and 47.26% retail ACOS. Ads purchases are not additional KDP units; retail sales are not royalties or profit. Campaign aggregates do not establish title-level royalty attribution or profitable scaling.
+- The [Nov 30 KDP export](https://nickrae.net/flight-funded/#november-30-royalty-checkpoint) shows 20 processed paid aviation copies and $183.50 USD in estimated book royalties. Seventeen were ordered in November and three in October. November Kindle Unlimited recorded 284 pages read. The $185.12 dashboard estimate includes Kindle Unlimited income, while the running $2,009.74 USD aviation total uses book royalties only. Settled payouts remain unverified.
+- Amazon Ads covers two overlapping periods. Private Pilot Auto spent $70.00 and recorded seven attributed purchases through Nov 29, all from loose match. The U.S. campaign export through Nov 24 shows 113 clicks, $86.94 spent and nine attributed orders. The first full day of Private Pilot Auto’s new settings and full-month Ads totals remain unverified. KDP processed copies and Ads attribution are tracked separately.
 - Legacy Kalshi weather hypotheses were closed on August 27, 2026 after failed market-relative and executable-evidence gates; evidence is preserved, legacy collectors are paused, and live trading is off. Any newer research is separate and unproven, not income or live readiness. WeatherNext remains parked.
 
 ## Background Digital Products
