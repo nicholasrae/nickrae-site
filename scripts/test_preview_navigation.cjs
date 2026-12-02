@@ -109,7 +109,7 @@ test('legacy static refreshes and clickable fallbacks stay on origin at the same
 test('instrument workbook attribution forwards keep the Amazon query exact and append an incoming query and fragment unchanged', () => {
   for (const [file, destination] of Object.entries(attributionRedirects)) {
     const raw = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.equal(raw.split(destination).length - 1, 3, file);
+    assert.equal(raw.split(destination).length - 1, 4, file);
     const page = pages[file];
     assert.equal(page.refreshes.length, 1, file);
     const match = /^\s*0\s*;\s*url\s*=\s*(.*?)\s*$/i.exec(page.refreshes[0]);
