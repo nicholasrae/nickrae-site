@@ -1,6 +1,6 @@
 # Nick Rae
 
-> Commercial pilot and aviation workbook author based in Merced, CA. Publishing FAA-aligned pilot study workbooks on Amazon KDP while building side income to fund flight hours toward a flying career.
+> Commercial pilot and aviation workbook author based in California. Publishing FAA-aligned pilot study workbooks on Amazon KDP while building side income to fund flight hours toward a flying career.
 
 Flight Funded summary refreshed December 1, 2026. Historical flight-hour and revenue figures below retain their stated source dates.
 
@@ -18,6 +18,7 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 - [Aviation Pilot Workbooks](https://nickrae.net/aviation-workbooks/) — FAA-aligned workbooks for private pilot, instrument, commercial, multi-engine, and VFR radio calls
 - [Instrument workbook sample](https://nickrae.net/aviation-workbooks/#instrument-sample) — Exercise 2.6, item 2 only: dual VOR check question and original answer, accessible HTML plus one-page PDF; First Edition 2026, Version 1.0 (February 2026), paperback interior PDF pages 46 and 153; this excerpt checked September 10, 2026 against 14 CFR 91.171(c) and FAA AIM 1-1-4, not a full-book review
 - [Free PPL Oral Scenario Cards](https://nickrae.net/aviation-workbooks/private-pilot/#free-ppl-cards) — five free private-pilot oral scenario cards delivered as a PDF after email confirmation through Kit; separate from the workbook and the paid 50-card deck
+- [Private pilot oral exam scenarios](https://nickrae.net/ppl-oral-exam-scenarios/) — draft for owner review covering the rule, the trap, and the next action in five checkride practice scenarios
 - [Pilot AI Tools](https://pilotaitools.com/) — aviation software directory built by Nick Rae, covering apps, AI study tools and radio trainers with platform details, pricing sources and dated review notes; listed capabilities and prices require checking the provider
 - [Free IFR Oral Exam Scenario Pack](https://nickrae.net/ifr-scenario-pack/) — free 10-card IFR oral exam scenario PDF, available directly with no email required; source-anchored study aid with chart-specific traps intentionally excluded
 - [IFR Oral Exam Scenarios](https://nickrae.net/blog/ifr-oral-exam-scenarios.html) — 10-question blog bridge using the rule-risk-action framework for instrument oral practice
