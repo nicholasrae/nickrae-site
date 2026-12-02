@@ -3,6 +3,7 @@
 // Exercise actual parsed page links and inline redirects, independently of the
 // transformation used to make them origin-relative. No browser or network calls.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const vm = require('node:vm');
@@ -42,6 +43,10 @@ const legacyRedirects = {
   'blog/openclaw-setup.html': '/blog/blog-openclaw-setup.html',
   'inflection/index.html': '/inflection-point/',
 };
+const attributionRedirects = {
+  'ir-tt/index.html': 'https://www.amazon.com/dp/B0GQLQYLDN?maas=maas_adg_4DA638ACC3FBFCB365161D7A5E7EA9B6_afap_abs&ref_=aa_maas&tag=maas',
+  'ir-x/index.html': 'https://www.amazon.com/dp/B0GQLQYLDN?maas=maas_adg_D01D66933CF6DE5D2B76D519FB9A4869_afap_abs&ref_=aa_maas&tag=maas',
+};
 const origins = ['https://nickrae-preview.pages.dev', 'https://another-preview.example.workers.dev', 'http://localhost:8899', 'https://nickrae.net', 'https://www.nickrae.net'];
 const suffixes = ['', '?analytics_test=1#free-ppl-cards', '?term=%2F+%20&value=one%26two#encoded%20anchor'];
 const run = (file, incoming) => {
@@ -57,7 +62,7 @@ const test = (name, fn) => {fn(); passed++; console.log('PASS ' + name);};
 test('all public HTML is parsed and every existing navigation script is covered', () => {
   assert.equal(Object.keys(pages).length, htmlFiles);
   const actual = Object.entries(pages).filter(([, page]) => page.scripts.some(s => s.includes('window.location.replace'))).map(([file]) => file).sort();
-  assert.deepEqual(actual, Object.keys({...indexRedirects, ...legacyRedirects}).sort());
+  assert.deepEqual(actual, Object.keys({...indexRedirects, ...legacyRedirects, ...attributionRedirects}).sort());
 });
 test('same-site anchors remain on each reviewing origin with exact path/query/fragment semantics', () => {
   let rootRelative = 0;
@@ -101,4 +106,23 @@ test('legacy static refreshes and clickable fallbacks stay on origin at the same
     for (const origin of origins) assert.equal(new URL(match[1], origin + '/' + file).href, origin + destination);
   }
 });
-console.log(JSON.stringify({ok: true, groups: passed, htmlPages: Object.keys(pages).length, scriptedRoutes: 12, origins: origins.length}));
+test('instrument workbook attribution forwards keep the Amazon query exact and append an incoming query and fragment unchanged', () => {
+  for (const [file, destination] of Object.entries(attributionRedirects)) {
+    const raw = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.equal(raw.split(destination).length - 1, 4, file);
+    const page = pages[file];
+    assert.equal(page.refreshes.length, 1, file);
+    const match = /^\s*0\s*;\s*url\s*=\s*(.*?)\s*$/i.exec(page.refreshes[0]);
+    assert.equal(match && match[1], destination, file);
+    assert.ok(page.anchors.includes(destination), file);
+    assert.deepEqual(page.canonical, [destination], file);
+    assert.equal(new URL(destination).href, destination, file);
+    const paths = ['/' + file, '/' + file.slice(0, -'index.html'.length), '/' + file.slice(0, -'index.html'.length - 1)];
+    for (const origin of origins) for (const route of paths) for (const suffix of suffixes) {
+      const incoming = new URL(origin + route + suffix);
+      const expected = destination + (incoming.search.length > 1 ? '&' + incoming.search.slice(1) : '') + incoming.hash;
+      assert.deepEqual(run(file, incoming.href), [new URL(expected).href], file + ' ' + route + suffix);
+    }
+  }
+});
+console.log(JSON.stringify({ok: true, groups: passed, htmlPages: Object.keys(pages).length, scriptedRoutes: 14, origins: origins.length}));
