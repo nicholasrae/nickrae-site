@@ -28,6 +28,8 @@ REDIRECTS = {
     "blog/blog-trajectory-learning.html": ORIGIN + "/blog/self-improving-ai-agents.html",
     "blog/openclaw-setup.html": ORIGIN + "/blog/blog-openclaw-setup.html",
     "inflection/index.html": ORIGIN + "/inflection-point/",
+    "ir-tt/index.html": "https://www.amazon.com/dp/B0GQLQYLDN?maas=maas_adg_4DA638ACC3FBFCB365161D7A5E7EA9B6_afap_abs&ref_=aa_maas&tag=maas",
+    "ir-x/index.html": "https://www.amazon.com/dp/B0GQLQYLDN?maas=maas_adg_D01D66933CF6DE5D2B76D519FB9A4869_afap_abs&ref_=aa_maas&tag=maas",
 }
 # Local copies of policies maintained on the product's own site.
 EXTERNAL_CANONICALS = {
