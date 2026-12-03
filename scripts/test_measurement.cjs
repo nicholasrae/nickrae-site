@@ -860,11 +860,12 @@ test('One event per CTA click, including previously untagged previews and produc
   assert(!payload.includes('secret@'));assert(!payload.includes('private-token'));assert(!payload.includes('wanted='));
   e.click('mailto:secret@example.com');assert.equal(e.events().length, rows.length);
 });
-test('Flight Funded Ko-fi link sends one consented GA4 event and keeps the goal URL intact', () => {
+test('Flight Funded Ko-fi link sends one consented GA4 event while retaining native new-tab navigation', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../flight-funded/index.html'), 'utf8');
   const destination = 'https://ko-fi.com/nickrae/goal?g=0';
   const links = html.match(/<a\b[^>]+>/g).filter(tag => tag.includes('href="' + destination + '"'));
   assert.equal(links.length, 1);
+  assert.ok(links[0].includes('target="_blank"') && links[0].includes('rel="noopener"'));
   const dataset = Object.fromEntries(
     Array.from(links[0].matchAll(/data-(event|product|placement)="([^"]+)"/g), ([, key, value]) => [key, value])
   );
@@ -872,12 +873,15 @@ test('Flight Funded Ko-fi link sends one consented GA4 event and keeps the goal 
     const e = environment({search});
     e.window.location.pathname = '/flight-funded/';
     e.window.testAPI.attachGlobalTracking();
-    assert.equal(e.click(destination, dataset).preventCalls, 0);
+    const click = () => e.click(destination, dataset, 'Support the 500-hour goal on Ko-fi', {
+      attributes: {target: '_blank', rel: 'noopener'}
+    });
+    assert.equal(click().preventCalls, 0);
     assert.equal(e.events().length, 0);
 
     e.window.NickRaePrivacy.allow();
     assert.equal(e.events().length, 0, 'Consent does not replay the earlier click');
-    assert.equal(e.click(destination, dataset).preventCalls, 1);
+    assert.equal(click().preventCalls, 0);
     assert.deepEqual(e.events().map(event => event.name), ['kofi_goal_click']);
     const {params} = e.events()[0];
     assert.equal(params.send_to, TEST_GA4_ID);
@@ -889,8 +893,8 @@ test('Flight Funded Ko-fi link sends one consented GA4 event and keeps the goal 
     assert.equal(params.test_traffic, label);
     assert.equal(params.traffic_type, label === 'yes' ? 'internal' : undefined);
     assert.equal(params.debug_mode, label === 'yes' ? true : undefined);
-    e.advanceTimers(250);
-    assert.deepEqual(e.navigations, [destination]);
+    assert.equal(e.timers.size, 0);
+    assert.deepEqual(e.navigations, [], 'The browser handles the new tab without assigning the source window');
   }
 });
 test('Consented same-tab outbound waits for processing and navigates once with the original URL', () => {
