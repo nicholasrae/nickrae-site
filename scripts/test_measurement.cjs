@@ -860,6 +860,39 @@ test('One event per CTA click, including previously untagged previews and produc
   assert(!payload.includes('secret@'));assert(!payload.includes('private-token'));assert(!payload.includes('wanted='));
   e.click('mailto:secret@example.com');assert.equal(e.events().length, rows.length);
 });
+test('Flight Funded Ko-fi link sends one consented GA4 event and keeps the goal URL intact', () => {
+  const html = fs.readFileSync(path.resolve(__dirname, '../flight-funded/index.html'), 'utf8');
+  const destination = 'https://ko-fi.com/nickrae/goal?g=0';
+  const links = html.match(/<a\b[^>]+>/g).filter(tag => tag.includes('href="' + destination + '"'));
+  assert.equal(links.length, 1);
+  const dataset = Object.fromEntries(
+    Array.from(links[0].matchAll(/data-(event|product|placement)="([^"]+)"/g), ([, key, value]) => [key, value])
+  );
+  for (const [search, label] of [['', 'no'], ['?analytics_test=1', 'yes']]) {
+    const e = environment({search});
+    e.window.location.pathname = '/flight-funded/';
+    e.window.testAPI.attachGlobalTracking();
+    assert.equal(e.click(destination, dataset).preventCalls, 0);
+    assert.equal(e.events().length, 0);
+
+    e.window.NickRaePrivacy.allow();
+    assert.equal(e.events().length, 0, 'Consent does not replay the earlier click');
+    assert.equal(e.click(destination, dataset).preventCalls, 1);
+    assert.deepEqual(e.events().map(event => event.name), ['kofi_goal_click']);
+    const {params} = e.events()[0];
+    assert.equal(params.send_to, TEST_GA4_ID);
+    assert.equal(params.page_path, '/flight-funded/');
+    assert.equal(params.destination_host, 'ko-fi.com');
+    assert.equal(params.link_url, 'https://ko-fi.com/nickrae/goal');
+    assert.equal(params.product, 'flight_funded');
+    assert.equal(params.placement, 'flight-funded-progress');
+    assert.equal(params.test_traffic, label);
+    assert.equal(params.traffic_type, label === 'yes' ? 'internal' : undefined);
+    assert.equal(params.debug_mode, label === 'yes' ? true : undefined);
+    e.advanceTimers(250);
+    assert.deepEqual(e.navigations, [destination]);
+  }
+});
 test('Consented same-tab outbound waits for processing and navigates once with the original URL', () => {
   const e=environment();e.window.testAPI.attachGlobalTracking();e.window.NickRaePrivacy.allow();
   const destination='https://www.amazon.com/dp/B0GN81JP9R?tag=retailer&email=secret@example.com#format';
