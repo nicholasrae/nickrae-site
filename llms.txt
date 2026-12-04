@@ -25,7 +25,7 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 - [The Non-Developer's OpenClaw Playbook](https://nickrae.net/openclaw-playbook/) — background AI-operations kit built from documented 2026 OpenClaw operation; the runtime is no longer presented as current
 - [FeedFare](https://nickrae.net/feedfare/) — free download for iPhone and iPad on iOS/iPadOS 27 or later. Walk to earn minutes for selected apps with Screen Time permission. Three timed sessions are included. One-time Full Access is US $4.99. Customers who bought the earlier paid app retain Full Access.
 - [Inflection Point](https://nickrae.net/inflection-point/) — guided reflection, planning and journaling for iPhone and iPad on iOS/iPadOS 27 or later. Draft a first-day plan for free. One-time Lifetime Access is US $14.99 and unlocks saving the plan and using the daily practice.
-- [Apps & Books](https://nickrae.net/apps-books/) — four App Store apps, five aviation workbooks, seven word-search paperbacks, and links to related projects
+- [Apps & Books](https://nickrae.net/apps-books/) — four App Store apps, one TestFlight beta, five aviation workbooks, seven word-search paperbacks, and links to related projects
 
 ## Blog Posts
 
@@ -54,6 +54,7 @@ Nick Rae is a Commercial Instrument Multi-Engine rated pilot with 393.1 flight h
 - [FeedFare — Earn Screen Time](https://apps.apple.com/us/app/feedfare-earn-screen-time/id6758923557) — free download with three included timed sessions and a US $4.99 one-time Full Access purchase. The adjustable default is 250 steps for five minutes. Requires iOS/iPadOS 27 or later.
 - [Inflection Point](https://apps.apple.com/us/app/inflection-point/id6759310530) — free first-day plan draft. US $14.99 one-time Lifetime Access to save the plan and use the ongoing practice. Requires iOS/iPadOS 27 or later.
 - [Referee Play Clock](https://apps.apple.com/us/app/referee-play-clock/id6833305858) — 40- and 25-second football play clocks and a one-minute team timeout on Apple Watch with watchOS 10 or later. The optional iPhone companion requires iOS 26 or later.
+- [Flight Stories](https://flightstories.app/) — private journal for flights, photos, and recorded routes on iPhone and iPad. [Join the TestFlight beta](https://testflight.apple.com/join/DvKYjP6M) on iOS/iPadOS 27 or later.
 
 ## Current Revenue Proof
 
