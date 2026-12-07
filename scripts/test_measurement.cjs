@@ -133,10 +133,13 @@ function environment({allowed = false, initialConsent = allowed ? 'allow' : null
   };
   return {window, document, storage, scripts, createdScripts, observers, intersections, cookieWrites, reloads, events, allEvents, commands, click, finishLoading, timers, navigations, advanceTimers};
 }
-function signupFixture() {
+function signupFixture(afterSubscribe) {
   const signup = new Element(), form = new Element();
   const statuses = [];
   form.matches = selector => selector === 'form[data-uid="899d974875"]';
+  form.getAttribute = name => name === 'data-options'
+    ? JSON.stringify({settings: {after_subscribe: afterSubscribe}})
+    : null;
   // Any attempt to read the entered email fails this test immediately.
   Object.defineProperty(form, 'value', {get() {throw Error('PII read');}});
   signup.querySelector = selector => selector.startsWith('form') ? form : statuses[0] || null;
@@ -1000,6 +1003,25 @@ test('Submit is an attempt; completion signal plus NEW visible success means acc
   success.hidden=false;e.observers[0].fn();e.observers[0].fn();
   assert.deepEqual(e.events().map(x=>x.name),['ppl_form_view','ppl_form_submit','ppl_form_accepted']);
   assert(!JSON.stringify(e.events()).includes('email'));
+});
+test('Kit PDF redirect records acceptance once before navigating and honors withdrawal', () => {
+  const afterSubscribe = {
+    action: 'redirect',
+    redirect_url: 'https://nickrae.net/assets/free-ppl-oral-scenario-cards.pdf'
+  };
+  for (const allow of [true, false]) {
+    const e = environment(), f = signupFixture(afterSubscribe);
+    e.window.testAPI.measurePplSignup(f.signup, 0);
+    e.window.NickRaePrivacy.allow();
+    f.complete();
+    assert.equal(e.events().filter(x => x.name === 'ppl_form_accepted').length, 0);
+    f.submit();
+    if (!allow) e.window.NickRaePrivacy.deny();
+    f.complete();
+    f.complete();
+    assert.equal(e.events().filter(x => x.name === 'ppl_form_accepted').length, allow ? 1 : 0);
+    assert(!JSON.stringify(e.events()).includes('email'));
+  }
 });
 test('Pre-existing success, success without submit, and success without Kit completion are not acceptance', () => {
   for (const kind of ['existing','no-submit','no-completion']) {

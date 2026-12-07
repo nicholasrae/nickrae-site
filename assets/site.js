@@ -844,10 +844,26 @@
       previousSuccess = new Set(signup.querySelectorAll(successSelector));
       pendingRevision = trackEvent('ppl_form_submit', parameters) ? consentRevision : null;
     }, true);
-    // Kit emits this only after its accepted-response flow. Its detail includes
-    // the entered email, so never inspect, copy or forward event.detail.
+    const recordAcceptance = () => {
+      // Kit accepted the form submission. Email confirmation is measured separately.
+      accepted = trackEvent('ppl_form_accepted', parameters);
+      pendingRevision = null;
+    };
+    // Kit emits this before showing the accepted message or following its redirect.
+    // Its detail contains the entered email, so leave it unread.
     signup.addEventListener('ckjs:submission:complete', (event) => {
-      if (event.target.matches(formSelector) && pendingRevision !== null) completionSeen = true;
+      if (!event.target.matches(formSelector) || accepted || pendingRevision !== consentRevision) return;
+      completionSeen = true;
+      let afterSubscribe;
+      try {
+        afterSubscribe = JSON.parse(event.target.getAttribute('data-options') || '{}').settings?.after_subscribe;
+      } catch {
+        return;
+      }
+      if (afterSubscribe?.action === 'redirect'
+        && afterSubscribe.redirect_url === 'https://nickrae.net/assets/free-ppl-oral-scenario-cards.pdf') {
+        recordAcceptance();
+      }
     });
 
     const inspect = () => {
@@ -861,10 +877,7 @@
       if (accepted || !completionSeen || pendingRevision === null || pendingRevision !== consentRevision) return;
       const success = signup.querySelector(successSelector);
       if (!previousSuccess.has(success) && visible(success)) {
-        // This means Kit displayed its accepted message. It is not evidence of
-        // email confirmation, a new unique subscriber, PDF delivery or a sale.
-        accepted = trackEvent('ppl_form_accepted', parameters);
-        pendingRevision = null;
+        recordAcceptance();
       }
     };
     const observer = new MutationObserver(inspect);
