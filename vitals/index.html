@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vitals for Mac · Open-source menu bar monitor</title>
+  <meta name="description" content="Pin two live readings to your Mac’s menu bar and open eight system monitors in one click. Vitals is a free SwiftUI source beta for macOS 14 or later.">
+  <link rel="canonical" href="https://nickrae.net/vitals/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vitals for Mac">
+  <meta property="og:description" content="Two live readings in one menu bar item. A free, open-source Mac monitor built with SwiftUI.">
+  <meta property="og:url" content="https://nickrae.net/vitals/">
+  <meta property="og:image" content="https://nickrae.net/vitals/overview.png">
+  <meta property="og:image:width" content="744">
+  <meta property="og:image:height" content="1074">
+  <meta property="og:image:alt" content="Vitals showing eight system readings with sample data">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Vitals for Mac">
+  <meta name="twitter:description" content="A free, open-source menu bar monitor for macOS 14 or later.">
+  <meta name="twitter:image" content="https://nickrae.net/vitals/overview.png">
+  <meta name="twitter:image:alt" content="Vitals showing eight system readings with sample data">
+  <meta name="theme-color" content="#080d16">
+  <link rel="icon" href="/favicon.ico?v=20261028" sizes="any">
+  <link rel="icon" href="/assets/favicon-20261028.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-20261028.png" sizes="180x180">
+  <link rel="stylesheet" href="/assets/site-header.css?v=cfa7dd33f4fe">
+  <link rel="stylesheet" href="/assets/navigation.css?v=f1cfabdf97b4">
+  <link rel="stylesheet" href="/assets/css/apps-books.css?v=81b88350d387">
+  <script src="/assets/site.js?v=9c372369e980" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Vitals",
+    "description": "A free menu bar system monitor for macOS 14 or later.",
+    "url": "https://nickrae.net/vitals/",
+    "codeRepository": "https://github.com/nicholasrae/Vitals-macOS",
+    "programmingLanguage": "Swift",
+    "license": "https://opensource.org/license/mit",
+    "image": "https://nickrae.net/vitals/overview.png"
+  }
+  </script>
+  <style>
+    .vitals-feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 35%);
+      gap: clamp(2rem, 6vw, 6rem);
+      align-items: center;
+      padding-block: clamp(2.5rem, 6vw, 5rem);
+    }
+    .vitals-feature figure { width: min(100%, 23.25rem); margin: 0 auto; }
+    .vitals-feature img { display: block; width: 100%; height: auto; border-radius: 1.3rem; }
+    .vitals-feature figcaption { margin-top: .7rem; color: var(--catalog-muted); font-size: .87rem; text-align: center; }
+    .vitals-feature .catalog-actions { margin-block: 1.6rem 1rem; gap: .5rem 1.4rem; }
+    .vitals-feature .catalog-primary { padding-inline: 1.3rem; }
+    .vitals-feature h2 { font-size: clamp(2.2rem, 4.5vw, 3.7rem); }
+    .vitals-feature p { max-width: 54ch; }
+    .vitals-feature h3 { margin: 1.4rem 0 .35rem; color: var(--catalog-paper); font-size: 1.1rem; }
+    .vitals-feature h3 + p { margin-top: 0; }
+    @media (max-width: 740px) {
+      .vitals-feature { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body data-page="vitals">
+  <a class="skip" href="#main">Skip to main content</a>
+  <nav class="site-header" aria-label="Primary navigation">
+    <div class="inner">
+      <a class="logo" href="/">NICK RAE</a>
+      <button class="menu-toggle" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="/">Home</a>
+        <a href="/aviation-workbooks/">Pilot Workbooks</a>
+        <a href="/blog/">Pilot Notes</a>
+        <a href="/ifr-scenario-pack/">Free IFR Pack</a>
+        <a href="/apps-books/" aria-current="true">Apps &amp; Books</a>
+        <a href="/about/">About</a>
+        <a href="/#connect">Connect</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="catalog-wrap" id="main" tabindex="-1">
+    <header class="catalog-hero vitals-feature">
+      <div>
+        <p class="catalog-kicker">macOS 14 or later · Source beta</p>
+        <h1>Vitals <em>for Mac</em></h1>
+        <p class="catalog-intro">Pin two live readings to a single menu bar item. Click to see what’s using your Mac’s resources.</p>
+        <p>Keep CPU and memory in sight while you work, or watch network traffic and battery life on the go.</p>
+        <div class="catalog-actions">
+          <a class="catalog-primary" href="https://github.com/nicholasrae/Vitals-macOS" data-product="vitals">Get the source on GitHub <span aria-hidden="true">↗</span></a>
+          <a href="#build">How to run it <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="retailer-note">Free under the MIT license. Built with Swift and SwiftUI.</p>
+      </div>
+      <figure>
+        <img src="/vitals/overview.png" width="744" height="1074" fetchpriority="high" alt="Vitals Overview showing CPU, GPU, memory, disk, network, battery, sensors and Bluetooth.">
+        <figcaption>Overview with sample readings</figcaption>
+      </figure>
+    </header>
+
+    <section class="catalog-section vitals-feature" aria-labelledby="details">
+      <div>
+        <p class="catalog-kicker">Inside the monitor</p>
+        <div class="section-heading"><h2 id="details">Follow a CPU spike</h2></div>
+        <p>Open CPU to compare the current load with recent peaks, check individual cores and see the five busiest processes. Vitals only requests process lists while CPU or Memory details are open.</p>
+        <h3>Choose what to watch</h3>
+        <p>Explore up to eight modules, from disk activity to Bluetooth battery levels. Pin two favorites or give each module its own menu bar item. Readings vary by Mac model.</p>
+        <h3>Monitor offline</h3>
+        <p>The app processes readings on your Mac and keeps recent samples in memory. It runs without an account and has no analytics or ads.</p>
+      </div>
+      <figure>
+        <img src="/vitals/cpu.png" width="744" height="1318" loading="lazy" alt="CPU history with a 73 percent peak, activity across twelve cores and five processes.">
+        <figcaption>CPU detail with sample data</figcaption>
+      </figure>
+    </section>
+
+    <section class="catalog-section" id="build" aria-labelledby="build-title">
+      <div class="section-heading"><h2 id="build-title">Run the source beta</h2></div>
+      <div class="resource-grid">
+        <article>
+          <h3>Build with Xcode</h3>
+          <p>This release is source only. Install Xcode with its command-line tools, clone the repository and run <code>swift run Vitals</code> from the project folder. Look in the menu bar for the readings.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS#try-it" data-product="vitals">Build instructions <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>Keep cooling automatic</h3>
+          <p>Monitoring works without a privileged helper. Fan control is optional and experimental. Installing the helper lets any account on the Mac change fan speeds. Leave it off on shared Macs.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS#fan-control-is-experimental" data-product="vitals">Fan control notes <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>Share your results</h3>
+          <p>Testing on different Mac models helps identify missing sensors. Include the model and macOS version, and hide personal details in screenshots.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS/issues" data-product="vitals">Report an issue <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+      <p class="retailer-note">Enjoying Vitals? You can <a href="https://ko-fi.com/D1D21UUWPE">support the creator on Ko-fi</a>.</p>
+    </section>
+  </main>
+
+  <footer class="catalog-footer">
+    <div class="catalog-wrap">
+      <p>© 2026 Nick Rae</p>
+      <div><a href="/about/">About Nick</a><a href="/privacy/">Privacy</a></div>
+    </div>
+  </footer>
+</body>
+</html>
