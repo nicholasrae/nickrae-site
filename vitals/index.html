@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Vitals for Mac · Open-source menu bar monitor</title>
-  <meta name="description" content="Pin two live readings to your Mac’s menu bar and open eight system monitors in one click. Vitals is a free SwiftUI source beta for macOS 14 or later.">
+  <meta name="description" content="Pin two live readings to your Mac’s menu bar. Download the free Vitals monitoring beta for Apple silicon Macs running macOS 14 or later, or build it from source.">
   <link rel="canonical" href="https://nickrae.net/vitals/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vitals for Mac">
@@ -30,10 +30,14 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
+    "@type": ["SoftwareApplication", "SoftwareSourceCode"],
     "name": "Vitals",
     "description": "A free menu bar system monitor for macOS 14 or later.",
     "url": "https://nickrae.net/vitals/",
+    "softwareVersion": "1.0.0-beta.2",
+    "operatingSystem": "macOS 14 or later",
+    "processorRequirements": "Apple silicon",
+    "downloadUrl": "https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.2/Vitals-1.0.0-beta.2-arm64.dmg",
     "codeRepository": "https://github.com/nicholasrae/Vitals-macOS",
     "programmingLanguage": "Swift",
     "license": "https://opensource.org/license/mit",
@@ -83,15 +87,15 @@
   <main class="catalog-wrap" id="main" tabindex="-1">
     <header class="catalog-hero vitals-feature">
       <div>
-        <p class="catalog-kicker">macOS 14 or later · Source beta</p>
+        <p class="catalog-kicker">Apple silicon · macOS 14 or later</p>
         <h1>Vitals <em>for Mac</em></h1>
         <p class="catalog-intro">Pin two live readings to a single menu bar item. Click to see what’s using your Mac’s resources.</p>
-        <p>Keep CPU and memory in sight while you work, or watch network traffic and battery life on the go.</p>
+        <p>Keep CPU and memory in sight while you work, or watch network traffic and battery life on the go. The monitoring-only download shows fan speeds on supported Macs without changing them.</p>
         <div class="catalog-actions">
-          <a class="catalog-primary" href="https://github.com/nicholasrae/Vitals-macOS" data-product="vitals">Get the source on GitHub <span aria-hidden="true">↗</span></a>
-          <a href="#build">How to run it <span aria-hidden="true">↓</span></a>
+          <a class="catalog-primary" href="https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.2/Vitals-1.0.0-beta.2-arm64.dmg" data-product="vitals">Download for Mac <span aria-hidden="true">↓</span></a>
+          <a href="https://github.com/nicholasrae/Vitals-macOS" data-product="vitals">Source on GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="retailer-note">Free under the MIT license. Built with Swift and SwiftUI.</p>
+        <p class="retailer-note">Free · 1.0.0-beta.2 · Signed and notarized app · <a href="#build">How to install</a></p>
       </div>
       <figure>
         <img src="/vitals/overview.png" width="744" height="1074" fetchpriority="high" alt="Vitals Overview showing CPU, GPU, memory, disk, network, battery, sensors and Bluetooth.">
@@ -116,17 +120,17 @@
     </section>
 
     <section class="catalog-section" id="build" aria-labelledby="build-title">
-      <div class="section-heading"><h2 id="build-title">Run the source beta</h2></div>
+      <div class="section-heading"><h2 id="build-title">Get started</h2></div>
       <div class="resource-grid">
         <article>
-          <h3>Build with Xcode</h3>
-          <p>This release is source only. Install Xcode with its command-line tools, clone the repository and run <code>swift run Vitals</code> from the project folder. Look in the menu bar for the readings.</p>
-          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS#try-it" data-product="vitals">Build instructions <span aria-hidden="true">↗</span></a>
+          <h3>Install the download</h3>
+          <p>Open the DMG and drag <strong>Vitals Monitor</strong> to Applications. Open it from there and look for the readings in your menu bar. The app has no Dock icon.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS/releases/tag/v1.0.0-beta.2" data-product="vitals">Release notes <span aria-hidden="true">↗</span></a>
         </article>
         <article>
-          <h3>Keep cooling automatic</h3>
-          <p>Monitoring works without a privileged helper. Fan control is optional and experimental. Installing the helper lets any account on the Mac change fan speeds. Leave it off on shared Macs.</p>
-          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS#fan-control-is-experimental" data-product="vitals">Fan control notes <span aria-hidden="true">↗</span></a>
+          <h3>Build from source</h3>
+          <p>Use Xcode to build the MIT-licensed SwiftUI project. Vitals Monitor installs separately from the source build. If you’re switching, read the instructions on GitHub first.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS#try-it" data-product="vitals">Build and switching instructions <span aria-hidden="true">↗</span></a>
         </article>
         <article>
           <h3>Share your results</h3>
