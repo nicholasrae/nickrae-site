@@ -1,0 +1,102 @@
+[
+  {
+    "title": "Fuel planning",
+    "prompt": "On a day VFR flight in a piston airplane, you expect to reach your first planned landing with 35 minutes of fuel at normal cruise, allowing for winds and forecast weather. Your passenger is ready to go. Would you leave?",
+    "rule": "For VFR in an airplane, 14 CFR 91.151(a) requires enough fuel, considering wind and forecast weather, to reach the first intended landing and then fly at normal cruise for at least 30 minutes by day or 45 minutes at night. You meet the daytime fuel minimum by five minutes. Is that enough margin for this trip?",
+    "risk": "Stronger headwinds, delays, a diversion or an error in estimating usable fuel or fuel burn could use up those five minutes.",
+    "action": "Verify the usable fuel on board. Check fuel burn and performance in the POH/AFM. Set a personal reserve and decide when you will divert or stop for fuel. If the margin is too small, add fuel within weight and balance limits, shorten the leg or postpone the flight.",
+    "followups": [
+      [
+        "What changes at night?",
+        "The planning reserve becomes at least 45 minutes at normal cruising speed after reaching the first intended landing."
+      ],
+      [
+        "What else could change your decision?",
+        "Actual fuel burn, delays, diversion options and your personal minimums can all change the decision. A 35-minute reserve alone cannot establish that the flight is safe."
+      ]
+    ],
+    "trap": "Treating the legal reserve as fuel you plan to use, or quoting the minimum without considering winds and forecast weather.",
+    "ref": "14 CFR 91.151(a)",
+    "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-B/subject-group-ECFR4d5279ba676bedc/section-91.151"
+  },
+  {
+    "title": "Weather in Class E",
+    "prompt": "You are flying in Class E at 6,500 feet MSL, away from an airport surface area. Flight visibility is 4 statute miles and you are 300 feet below a cloud layer. Can you continue here under basic VFR?",
+    "rule": "No. In Class E below 10,000 feet MSL, 14 CFR 91.155(a) requires at least 3 statute miles flight visibility and cloud separation of 500 feet below, 1,000 feet above, and 2,000 feet horizontally. Visibility meets the stated minimum. You need another 200 feet of clearance below the cloud.",
+    "risk": "An aircraft could emerge from the clouds with little warning. A lowering ceiling can leave you squeezed between clouds and terrain.",
+    "action": "Choose a route or altitude that restores the required cloud clearance only if terrain, airspace and weather allow it. Turn back, divert or land while you still have options.",
+    "followups": [
+      [
+        "What changes at exactly 10,000 feet MSL in Class E?",
+        "At or above 10,000 feet MSL, you need 5 statute miles of flight visibility and cloud clearance of 1,000 feet below, 1,000 feet above and 1 statute mile horizontally."
+      ],
+      [
+        "What else might apply near an airport?",
+        "Sections 91.155(c) and (d) add ceiling and visibility restrictions in applicable airport surface areas. This example assumes basic VFR. Special VFR has separate requirements."
+      ]
+    ],
+    "trap": "Applying the Class E rule to every airspace class, or confusing MSL altitude with height above the ground.",
+    "ref": "14 CFR 91.155(a), (c), (d)",
+    "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-B/subject-group-ECFR4d5279ba676bedc/section-91.155"
+  },
+  {
+    "title": "Approaching Class D",
+    "prompt": "You are arriving VFR at an airport with an operating tower and active Class D airspace. You call the correct frequency twice and hear no reply. As you approach the boundary, may you enter?",
+    "rule": "No. For an arrival or through flight, 14 CFR 91.129(c)(1) requires you to establish two-way radio communications with the ATC facility serving the Class D airspace before entry and maintain them inside. An unanswered call does not establish contact. ATC has not authorized a deviation here.",
+    "risk": "Entering without the required communications disrupts traffic coordination and can place you in conflict with arrivals or departures. A late call leaves little room to maneuver safely.",
+    "action": "Remain outside the airspace while checking the correct frequency, radio selection, volume, and equipment. Choose a safe route that respects surrounding airspace and terrain. Try again or divert. Stay clear of the boundary until you establish communications.",
+    "followups": [
+      [
+        "Does a radio reply alone clear you to land?",
+        "No. Section 91.129(i) separately requires an appropriate ATC clearance for landing at an airport with an operating control tower."
+      ],
+      [
+        "What if the tower is closed?",
+        "Check the chart, tower hours, Chart Supplement and NOTAMs to determine which airspace rules apply. The airspace class when the tower closes can vary by airport."
+      ]
+    ],
+    "trap": "Treating a radio call, airspace entry, and a landing clearance as the same thing.",
+    "ref": "14 CFR 91.129(a)-(c), (i)",
+    "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-B/subject-group-ECFRe4c59b5f5506932/section-91.129"
+  },
+  {
+    "title": "A flight school lesson",
+    "prompt": "A flight school provides a trainer and paid instruction. The airplane has 101 hours in service since its last 100-hour inspection. The annual is current but predates that inspection. No other inspection program or exception applies. Can the local lesson go ahead?",
+    "rule": "No. For paid instruction in the airplane the school provides, 14 CFR 91.409(b) requires an annual or 100-hour inspection and approval for return to service within the preceding 100 hours in service. The limit may be exceeded by up to 10 hours only while en route to a place where the inspection can be done. A local lesson does not qualify.",
+    "risk": "The current annual predates the 100-hour inspection. Scheduling a lesson as if the aircraft had ten extra hours would put the school beyond the permitted interval.",
+    "action": "Check the maintenance records and time in service with the operator. Reschedule the lesson or use another eligible airplane. Arrange the inspection before further covered instruction.",
+    "followups": [
+      [
+        "What if the trip to an inspection takes the airplane three hours past the limit?",
+        "If the airplane uses three extra hours en route to the inspection, those hours count toward the next interval. That leaves 97 hours after the inspection before the next 100-hour inspection is due, assuming no intervening annual."
+      ],
+      [
+        "Can a 100-hour inspection count as an annual?",
+        "Only if a person authorized to perform annual inspections performs it and records it as an annual inspection in the required maintenance records under 91.409(a)."
+      ]
+    ],
+    "trap": "Assuming every rental flight requires a 100-hour inspection. The operation and who provides the airplane matter.",
+    "ref": "14 CFR 91.409(a)-(c)",
+    "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-E/section-91.409"
+  },
+  {
+    "title": "A passenger after sunset",
+    "prompt": "You plan to fly a friend in a single-engine land airplane under Part 91 two hours after sunset, well before dawn. Your only three takeoffs and landings in the past 90 days were in daylight. You are otherwise qualified. Can you act as PIC with your friend aboard?",
+    "rule": "No. Under 14 CFR 61.57(b)(1), to carry your friend as PIC from one hour after sunset to one hour before sunrise, you need three takeoffs and three full-stop landings during that window within the preceding 90 days. You must have been the sole manipulator of the controls in the same category and class, and the same type if a type rating is required. Daytime landings alone do not qualify.",
+    "risk": "A pilot can meet daytime passenger requirements yet lack the recent night experience required here. Even a current pilot may need practice with night visual cues, approaches or emergencies.",
+    "action": "Postpone the passenger flight or fly at another time when you meet all requirements. Plan an appropriate night currency flight or a refresher with an authorized instructor and assess your night proficiency.",
+    "followups": [
+      [
+        "Would night touch-and-go landings count?",
+        "No. Section 61.57(b)(1) requires full-stop landings."
+      ],
+      [
+        "What other qualifications should you check?",
+        "Certificates, ratings, applicable medical or BasicMed eligibility, flight-review status, endorsements, and other requirements remain separate checks."
+      ]
+    ],
+    "trap": "Using sunset itself as the start of this passenger-currency window, or substituting daytime landings for night landings.",
+    "ref": "14 CFR 61.57(a), (b)(1)",
+    "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-61/subpart-A/section-61.57"
+  }
+]
