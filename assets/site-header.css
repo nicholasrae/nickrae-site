@@ -1,93 +1,106 @@
-/* Core-site header only. App/product headers and workbook quick actions are excluded. */
-body > nav.site-header,
-body > nav.site-header * { box-sizing: border-box; }
+/* The core masthead is shared across the portfolio. Product microsites keep their own navigation. */
+:root {
+  --nr-ink: #0d1b26;
+  --nr-paper: #f7f4ec;
+  --nr-gold: #f0cd95;
+  --nr-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --nr-sans: "Helvetica Neue", Arial, sans-serif;
+}
+body > nav.site-header, body > nav.site-header * { box-sizing: border-box; }
 body > nav.site-header {
-  --site-header-inner-height: 63px;
+  --site-header-inner-height: 75px;
   position: sticky;
   inset: 0 auto auto;
   z-index: 100;
   width: 100%;
-  min-height: 64px;
   margin: 0;
   padding: 0;
-  background: #0a0e17;
+  background: var(--nr-ink);
   border: 0;
-  border-bottom: 1px solid #273449;
-  color: #e2e8f0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  border-bottom: 1px solid #c4cccf32;
+  color: #fff9ec;
+  font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   backdrop-filter: none;
+  text-align: left;
 }
 body > nav.site-header > .inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
   gap: .75rem;
-  width: min(1120px, 100%);
-  max-width: 1120px;
-  min-height: 63px;
+  width: min(1160px, 88%);
+  max-width: 1160px;
+  min-height: var(--site-header-inner-height);
   height: auto;
-  margin: 0 auto;
-  padding: .5rem max(1rem, env(safe-area-inset-right, 0px)) .5rem max(1rem, env(safe-area-inset-left, 0px));
+  margin: auto;
+  padding: 0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
 }
-body > nav.site-header a { text-decoration: none; }
+body > nav.site-header a { color: inherit; text-decoration: none; }
 body > nav.site-header .logo {
+  display: inline-flex;
   flex: none;
-  color: #e2e8f0;
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: .12em;
+  align-items: center;
+  min-height: 44px;
+  gap: 14px;
+  color: #fff9ec;
+  font-size: .9375rem;
+  font-weight: 650;
+  letter-spacing: .21em;
   white-space: nowrap;
 }
+body > nav.site-header .wings { width: 44px; height: auto; color: #e9bf84; }
 body > nav.site-header .nav-links {
   display: flex;
   position: static;
   align-items: center;
+  gap: clamp(.9rem,2.25vw,2.2rem);
   flex-wrap: nowrap;
-  gap: 1.1rem;
   width: auto;
   margin: 0;
   padding: 0;
   background: none;
   border: 0;
-  font-size: .85rem;
+  font-size: .9rem;
 }
-body > nav.site-header .nav-links a {
+body > nav.site-header .nav-links a, body > nav.site-header .mobile-apps {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0;
-  color: #b9c5d8;
-  font-weight: 500;
+  font-weight: 450;
   white-space: nowrap;
 }
-body > nav.site-header .nav-links a:hover {
-  color: #fff;
+body > nav.site-header :is(.nav-links a,.mobile-apps):is(:hover,[aria-current]) {
+  color: var(--nr-gold);
   text-decoration: underline;
-  text-underline-offset: .2em;
+  text-underline-offset: .35em;
 }
 body > nav.site-header .menu-toggle {
   display: none;
   flex: none;
   width: 44px;
   height: 44px;
-  min-width: 44px;
-  min-height: 44px;
   margin: 0;
   padding: 0;
-  border: 1px solid #475569;
-  border-radius: .5rem;
-  background: #111827;
-  color: #e2e8f0;
-  font: inherit;
-  font-size: 1.25rem;
-  line-height: 1;
+  border: 0;
+  background: none;
+  color: var(--nr-gold);
+  font: 400 1.25rem/1 var(--nr-sans);
   cursor: pointer;
 }
-body > nav.site-header :is(a, button):focus-visible {
-  outline: 3px solid #fbbf24;
-  outline-offset: 3px;
+body > nav.site-header .mobile-apps, body > nav.site-header .nav-links .nav-close { display: none; }
+@media (max-width: 960px) {
+  body > nav.site-header > .inner { width: 94%; }
 }
-/* navigation.css owns the <=860px disclosure/no-JS visibility. */
+@media (max-width: 860px) {
+  body > nav.site-header { --site-header-inner-height: 63px; }
+  body > nav.site-header > .inner { width: min(88%, 720px); }
+  body > nav.site-header .logo { gap: 8px; font-size: .8125rem; letter-spacing: .16em; }
+  body > nav.site-header .wings { width: 35px; }
+  body > nav.site-header .mobile-apps { display: inline-flex; margin-left: auto; color: #ede7d9; font-size: .8125rem; }
+  body > nav.site-header .menu-toggle { margin-right: -10px; }
+}
+@media (max-width: 380px) {
+  body > nav.site-header > .inner { width: 94%; gap: .45rem; }
+  body > nav.site-header .logo { letter-spacing: .08em; }
+}

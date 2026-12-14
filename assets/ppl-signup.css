@@ -1,24 +1,83 @@
-/* Shared presentation for the existing Kit PPL cards form. */
-.ppl-signup{max-width:700px;margin:2.5rem auto 0;scroll-margin-top:6rem}
-.ppl-signup .formkit-form[data-uid="899d974875"]{width:100%;margin:0;border-radius:1rem!important}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-header h2{margin:0;font-size:clamp(1.5rem,3.5vw,2rem);line-height:1.2;letter-spacing:-.025em}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-submit{min-height:46px;background-color:#2563eb!important;font-weight:700!important}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-field{min-width:0}
-/* Kit supplies a 15px input size after loading; retain readable touch inputs
-   at every width, including a wider phone window, without changing the form. */
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-input{font-size:max(16px,1rem)!important;min-height:46px}
-.ppl-signup .formkit-form[data-uid="899d974875"] .ppl-email-label{display:block;margin:0 0 .4rem;color:#334155;font-size:15px;font-weight:700;text-align:left}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-fields{align-items:flex-end}
-.ppl-signup[data-kit-uid="899d974875"] .formkit-alert.formkit-alert-error{background:#fff1f2;border-color:#be123c;color:#9f1239}
-.ppl-signup[data-kit-uid="899d974875"] .formkit-alert.formkit-alert-success{background:#dcfce7;border-color:#15803d;color:#166534}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-input:focus-visible,.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-submit:focus-visible{outline:3px solid #b45309;outline-offset:3px}
-.ppl-signup .formkit-form[data-uid="899d974875"] .formkit-submit>span{transition:background-color 140ms ease}
-.ppl-signup .ppl-signup-note{margin:.85rem 0 0;color:var(--muted,var(--text-muted,#aab7c9));font-size:.82rem;text-align:center}
-.ppl-signup-note a{text-decoration:underline;text-underline-offset:.18em}
-.ppl-signup a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
-@media(max-width:700px){
-  .ppl-signup .formkit-form[data-uid="899d974875"] [data-style="minimal"]{padding:20px!important}
+/* The five native Kit embeds share one visual treatment. Inline Kit colors
+   need explicit overrides. Keep every control and the provider's status messages. */
+.ppl-signup { max-width: 700px; margin: 2.5rem auto 0; }
+.ppl-signup#free-ppl-cards { scroll-margin-top: 5.5rem; }
+#free-ppl-cards .formkit-form {
+  width: 100%;
+  margin: 0;
+  border-radius: 5px !important;
+  border-color: #d5c9b4 !important;
+  background: #f3efe6 !important;
+  color: #293b50 !important;
 }
-@media(prefers-reduced-motion:reduce){
-  .ppl-signup .formkit-form[data-uid="899d974875"] .formkit-submit>span{transition:none}
+#free-ppl-cards .formkit-form .formkit-header { margin: 0; }
+#free-ppl-cards .formkit-form .formkit-header h2 {
+  margin: 0;
+  color: #112531;
+  font: 400 clamp(1.5rem, 3.5vw, 2.125rem)/1.12 var(--nr-display);
+  letter-spacing: -.032em;
+}
+#free-ppl-cards .formkit-header h2 span { display: block; color: #79521d; font-style: italic; }
+#free-ppl-cards .formkit-form .formkit-subheader { margin: .85rem 0 1.25rem; }
+#free-ppl-cards .formkit-form .formkit-subheader p {
+  margin: 0 auto;
+  max-width: 47ch;
+  color: #314354;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+#free-ppl-cards .formkit-form .formkit-subheader p + p { margin-top: .55rem; }
+#free-ppl-cards .formkit-form .formkit-subheader strong { color: #112531; }
+#free-ppl-cards .formkit-form .formkit-field { min-width: 0; }
+#free-ppl-cards .formkit-form .formkit-fields { align-items: flex-end; margin-top: 0; }
+#free-ppl-cards .formkit-form .ppl-email-label {
+  display: block;
+  color: #334155;
+  margin: 0 0 .4rem;
+  text-align: left;
+  font: 700 .9375rem/1.35 var(--nr-sans);
+}
+#free-ppl-cards .formkit-form .formkit-input {
+  min-height: 46px;
+  font-size: max(16px, 1rem) !important;
+  border-color: #958d7b !important;
+  background-color: #fffdf8 !important;
+  color: #25364a !important;
+}
+#free-ppl-cards .formkit-form .formkit-input::placeholder { color: #626c76 !important; opacity: 1; }
+#free-ppl-cards .formkit-form .formkit-submit { min-height: 46px; font-weight: 600 !important; }
+#free-ppl-cards .formkit-form .formkit-submit,
+#free-ppl-cards .formkit-form .formkit-submit > span { background-color: #e2c88e !important; color: #19212b !important; }
+#free-ppl-cards .formkit-form .formkit-submit:hover,
+#free-ppl-cards .formkit-form .formkit-submit:hover > span { background-color: #efdcaf !important; }
+#free-ppl-cards .formkit-form :is(.formkit-input,.formkit-submit) { border-radius: 4px !important; }
+#free-ppl-cards .formkit-form :is(.formkit-input,.formkit-submit):focus-visible {
+  outline: 3px solid #87520d !important; outline-offset: 3px !important;
+}
+#free-ppl-cards .formkit-alert.formkit-alert-error { background: #fff1f2; border-color: #be123c; color: #9f1239; }
+#free-ppl-cards .formkit-alert.formkit-alert-success { background: #dcfce7; border-color: #15803d; color: #166534; }
+.ppl-signup .ppl-signup-note {
+  margin: .85rem 0 0; color: var(--muted,var(--text-muted,#aab7c9)); font-size: .82rem; text-align: center;
+}
+.ppl-signup-note a { text-decoration: underline; text-underline-offset: .18em; }
+.ppl-signup a:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .ppl-signup#free-ppl-cards { scroll-margin-top: 4.5rem; }
+  #free-ppl-cards .formkit-form [data-style="minimal"] { padding: 20px !important; }
+}
+@media (max-height: 740px) and (max-width: 480px) {
+  #free-ppl-cards .formkit-form [data-style="minimal"] { padding: 14px !important; }
+  #free-ppl-cards .formkit-form .formkit-subheader { margin: .6rem auto .75rem; }
+  #free-ppl-cards .formkit-form .formkit-subheader p { font-size: .94rem; line-height: 1.35; }
+}
+@media (max-height: 620px) and (max-width: 380px) {
+  #free-ppl-cards .formkit-form [data-style="minimal"] { padding: .65rem !important; }
+  #free-ppl-cards .formkit-form .formkit-subheader { margin: .5rem auto; }
+  #free-ppl-cards .formkit-form .ppl-email-label { margin-bottom: .2rem; }
+  #free-ppl-cards .formkit-form .formkit-subheader p { font-size: .9rem; line-height: 1.3; }
+  #free-ppl-cards .formkit-form .formkit-subheader p + p { margin-top: .35rem; }
+  #free-ppl-cards .formkit-form .formkit-field { margin-bottom: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #free-ppl-cards .formkit-form .formkit-submit > span { transition: none; }
 }
