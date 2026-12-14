@@ -106,10 +106,11 @@ test('legacy static refreshes and clickable fallbacks stay on origin at the same
     for (const origin of origins) assert.equal(new URL(match[1], origin + '/' + file).href, origin + destination);
   }
 });
-test('instrument workbook attribution forwards keep the Amazon query exact and append an incoming query and fragment unchanged', () => {
+test('instrument forwards keep the exact Amazon attribution URL and drop incoming queries and fragments', () => {
   for (const [file, destination] of Object.entries(attributionRedirects)) {
     const raw = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.equal(raw.split(destination).length - 1, 4, file);
+    assert.equal(raw.split(destination).length - 1, 1, file); // script literal
+    assert.equal(raw.split(destination.replaceAll('&', '&amp;')).length - 1, 3, file); // HTML attributes
     const page = pages[file];
     assert.equal(page.refreshes.length, 1, file);
     const match = /^\s*0\s*;\s*url\s*=\s*(.*?)\s*$/i.exec(page.refreshes[0]);
@@ -118,10 +119,10 @@ test('instrument workbook attribution forwards keep the Amazon query exact and a
     assert.deepEqual(page.canonical, [destination], file);
     assert.equal(new URL(destination).href, destination, file);
     const paths = ['/' + file, '/' + file.slice(0, -'index.html'.length), '/' + file.slice(0, -'index.html'.length - 1)];
-    for (const origin of origins) for (const route of paths) for (const suffix of suffixes) {
+    const inputs = [...suffixes, '?email=test%40example.com&gclid=private&tag=other&maas=other#private', '#private'];
+    for (const origin of origins) for (const route of paths) for (const suffix of inputs) {
       const incoming = new URL(origin + route + suffix);
-      const expected = destination + (incoming.search.length > 1 ? '&' + incoming.search.slice(1) : '') + incoming.hash;
-      assert.deepEqual(run(file, incoming.href), [new URL(expected).href], file + ' ' + route + suffix);
+      assert.deepEqual(run(file, incoming.href), [destination], file + ' ' + route + suffix);
     }
   }
 });

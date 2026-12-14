@@ -629,22 +629,6 @@
     footer.append(separator, link);
   }
 
-  function preserveCheckoutAttribution() {
-    const inbound = new URLSearchParams(window.location.search);
-    const preserveKeys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','msclkid'];
-    document.querySelectorAll('a[data-track="checkout"]').forEach((link) => {
-      try {
-        const url = new URL(link.href, window.location.href);
-        preserveKeys.forEach((key) => {
-          const value = inbound.get(key);
-          if (value) url.searchParams.set(`landing_${key}`, value);
-        });
-        url.searchParams.set('cta_placement', link.dataset.placement || url.searchParams.get('utm_content') || 'unknown');
-        link.href = url.toString();
-      } catch (_) {}
-    });
-  }
-
   function removeBanner() {
     consentResizeObserver?.disconnect();
     if (consentResizeHandler) {
@@ -665,18 +649,16 @@
     banner.setAttribute('aria-label', 'Analytics choice');
     const copy = document.createElement('div');
     copy.className = 'privacy-consent-copy';
-    const heading = document.createElement('strong');
-    heading.textContent = 'Privacy choice';
     const message = document.createElement('span');
     message.id = 'privacy-consent-description';
     message.textContent = matchingChoiceNeeded || matchingLinkPresent()
-      ? 'Optional measurement with Google, Kit and Amazon can link this visit to an email-confirmed signup. Your email is not shared with Google. Read and download either way.'
-      : 'Optional analytics and ad measurement with Google and Amazon. Off unless allowed; read and download either way.';
+      ? 'Optional Google, Kit and Amazon measurement can link this visit to an email-confirmed signup. Google does not receive your email.'
+      : 'Google and Amazon analytics and ad measurement are off by default.';
     banner.setAttribute('aria-describedby', message.id);
     const details = document.createElement('a');
     details.href = '/privacy/';
     details.textContent = 'Privacy details';
-    copy.append(heading, message, details);
+    copy.append(message, details);
 
     const actions = document.createElement('div');
     actions.className = 'privacy-consent-actions';
@@ -694,11 +676,11 @@
     const style = document.createElement('style');
     style.id = 'privacy-consent-style';
     style.textContent = `
-      #privacy-consent{position:fixed;z-index:2147483647;left:calc(1rem + env(safe-area-inset-left,0px));right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));max-width:920px;max-height:calc(100vh - 2rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 2rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem .8rem;background:#07111f;color:#f8fafc;border:1px solid #94a3b8;border-radius:.65rem;box-shadow:0 18px 55px rgba(0,0,0,.55);font:500 14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-      .privacy-consent-copy{display:flex;align-items:baseline;gap:.25rem .6rem;flex-wrap:wrap}.privacy-consent-copy strong{font-size:1rem}.privacy-consent-copy span{color:#dbeafe}.privacy-consent-copy a{color:#bfdbfe;text-decoration:underline;text-underline-offset:2px}
-      .privacy-consent-actions{display:flex;gap:.6rem;flex:none}.privacy-consent-actions button{min-height:44px;border:2px solid #94a3b8;border-radius:.55rem;padding:.55rem .85rem;background:#111827;color:#fff;font:800 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}.privacy-consent-actions button.allow{background:#111827;border-color:#94a3b8}.privacy-consent-actions button:focus-visible,.privacy-consent-copy a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+      #privacy-consent{position:fixed;z-index:2147483647;left:calc(1rem + env(safe-area-inset-left,0px));right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));max-width:920px;max-height:calc(100vh - 2rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 2rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem .8rem;background:#10222c;color:#f2efe9;border:1px solid #4a5e68;border-radius:5px;box-shadow:0 10px 25px #0d15262b;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+      .privacy-consent-copy span{color:#dbeafe}.privacy-consent-copy a{margin-inline-start:.4em;white-space:nowrap;color:#f7d7a5;text-decoration:underline;text-underline-offset:2px}
+      .privacy-consent-actions{display:flex;gap:.6rem;flex:none}.privacy-consent-actions button{min-height:44px;border:1px solid #90a0a8;border-radius:3px;padding:.55rem .85rem;background:transparent;color:#fffaed;font:500 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}.privacy-consent-actions button:hover{background:#203b49}.privacy-consent-actions button:focus-visible,.privacy-consent-copy a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
       html{scroll-padding-bottom:var(--privacy-banner-space,0px)}
-      @media(max-width:700px){#privacy-consent{align-items:stretch;flex-direction:column;left:calc(.5rem + env(safe-area-inset-left,0px));right:calc(.5rem + env(safe-area-inset-right,0px));bottom:calc(.5rem + env(safe-area-inset-bottom,0px));max-height:min(40dvh,calc(100dvh - 1rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}.privacy-consent-actions{display:grid;grid-template-columns:1fr 1fr}.privacy-consent-actions button{width:100%}}
+      @media(max-width:700px){#privacy-consent{align-items:stretch;flex-direction:column;gap:.5rem;padding:.55rem .65rem;left:calc(.5rem + env(safe-area-inset-left,0px));right:calc(.5rem + env(safe-area-inset-right,0px));bottom:calc(.5rem + env(safe-area-inset-bottom,0px));max-height:min(40dvh,calc(100dvh - 1rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}.privacy-consent-actions{display:grid;grid-template-columns:1fr 1fr}.privacy-consent-actions button{width:100%;padding-inline:.25rem}}
     `;
     banner.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-consent]');
@@ -731,24 +713,28 @@
   }
 
   function enhanceNavigation() {
-    document.querySelectorAll('body > nav:not(.sticky-cta), body > header > nav:not(.sticky-cta)').forEach((nav, index) => {
+    document.querySelectorAll('body > nav.site-header').forEach((nav, index) => {
       const original = nav.querySelector('.menu-toggle');
       const links = nav.querySelector('.links, .nav-links');
       if (!original || !links) return;
-      // Retire legacy inline and attached toggle listeners (some pages had both).
-      const button = original.cloneNode(true);
-      button.removeAttribute('onclick');
+      // Until the disclosure is ready, the ordinary hash link opens the same list.
+      const button = document.createElement('button');
+      button.className = 'menu-toggle';
+      button.textContent = original.textContent;
       button.type = 'button';
       button.setAttribute('aria-label', 'Navigation menu');
       if (!links.id) links.id = `site-navigation-${index}`;
       button.setAttribute('aria-controls', links.id);
-      original.replaceWith(button);
       const setOpen = (open) => {
         links.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));
       };
-      setOpen(false);
-      button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+      setOpen(window.location.hash === `#${links.id}`);
+      button.addEventListener('click', () => {
+        setOpen(button.getAttribute('aria-expanded') !== 'true');
+        // WebKit does not focus buttons on pointer activation. Keep Escape and Tab in the menu.
+        button.focus({preventScroll: true});
+      });
       links.addEventListener('click', (event) => {
         if (event.target.closest('a')) setOpen(false);
       });
@@ -760,6 +746,7 @@
       });
       const mobile = window.matchMedia('(max-width:860px)');
       mobile.addEventListener('change', () => setOpen(false));
+      original.replaceWith(button);
       nav.classList.add('navigation-enhanced');
     });
   }
@@ -935,12 +922,17 @@
 
   function init() {
     enhanceNavigation();
+    // Native disclosure stays usable without JS. The root scroll padding already
+    // includes the measured privacy notice, and nearest avoids moving a visible answer.
+    const answer = document.getElementById('fuel-answer');
+    answer?.addEventListener('toggle', () => {
+      if (answer.open) answer.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    });
     enhanceArticleTables();
     enhancePplSignup();
     addPrivacyLink();
     preservePplAttribution();
     attachPplNativeAttribution();
-    preserveCheckoutAttribution();
     attachPplAmazonAttribution();
     attachGlobalTracking();
     loadConfirmedSignupMatching();

@@ -1,5 +1,5 @@
 {
-  "verified_date": "2026-10-13",
+  "verified_date": "2026-12-12",
   "identity_source": "https://www.amazon.com/stores/Nick-Rae/author/B0GDGY1DWX",
   "price_policy": "Amazon controls current price and regional availability; an outbound click is not a purchase.",
   "products": [
@@ -22,7 +22,6 @@
       "product": "instrument_workbook",
       "pb": "B0GQLQYLDN",
       "kindle": "B0GQH7QX62",
-      "kindle_link_enabled": false,
       "cover": "instrument-rating",
       "description": "Study IFR weather, charts, procedures and scenario decisions, then work through a source-labeled VOR example."
     },

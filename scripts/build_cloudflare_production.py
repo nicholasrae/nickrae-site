@@ -107,6 +107,7 @@ if __name__ == "__main__":
     if options.validate:
         for command in [
             [sys.executable, "scripts/check_site.py"],
+            [sys.executable, "scripts/sync_site_assets.py"],
             ["node", "scripts/test_measurement.cjs"],
             ["node", "scripts/test_confirmed_matching.cjs"],
             ["node", "scripts/test_confirmed_matching_bridge.cjs"],
