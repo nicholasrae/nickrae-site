@@ -20,7 +20,7 @@ function fixture({origin='https://nickrae.net',choice='allow',search='?utm_sourc
     dispatchEvent(){}};
   win.location.reload=()=>{};
   const marker=source.lastIndexOf('})();');
-  const instrumented=source.slice(0,marker)+'window.bridgeTest={loadConfirmedSignupMatching,matchingLinkPresent};\n'+source.slice(marker);
+  const instrumented=source.slice(0,marker)+'window.bridgeTest={loadConfirmedSignupMatching,matchingLinkPresent,showBanner};\n'+source.slice(marker);
   vm.runInNewContext(instrumented,{window:win,document:doc,URL,URLSearchParams,Set,Date,CustomEvent:class{}},{filename:site});
   const created=[],calls=[];
   win.NickRaeConfirmedSignup={create(options) {created.push(options);return {start(){options.onChoiceNeeded();},choice(...args){calls.push(args);return Promise.resolve();}};}};
@@ -37,6 +37,16 @@ test('Local, preview, www, insecure and port-bearing hosts do not bootstrap prod
   for(const origin of ['http://localhost:8920','https://nickrae-preview.pages.dev','https://www.nickrae.net','http://nickrae.net','https://nickrae.net:8443']) {
     const e=fixture({origin});e.win.bridgeTest.loadConfirmedSignupMatching();assert.equal(e.scripts.length,0);
   }
+});
+test('First visit keeps both choices and a privacy link with no grant or script load',()=>{
+  const e=fixture({choice:null,search:''});
+  e.win.bridgeTest.showBanner();
+  const [copy,actions]=e.doc.getElementById('privacy-consent').children;
+  assert.match(e.doc.getElementById('privacy-consent-description').textContent,/off by default/);
+  assert(copy.children.some(child=>child.href==='/privacy/'));
+  assert.deepEqual(actions.children.map(button=>button.dataset.consent),['deny','allow']);
+  assert.equal(e.store.size,0);
+  assert.equal(e.scripts.filter(node=>node.tag==='script').length,0);
 });
 test('A saved old allow is not silently a fresh matching choice and gets the existing consent dialog',()=>{
   const e=fixture();e.win.bridgeTest.loadConfirmedSignupMatching();e.scripts[0].onload();

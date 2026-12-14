@@ -160,6 +160,39 @@ test('Fresh no-consent state loads no Google script and queues no clicks', () =>
   e.click('https://www.amazon.com/dp/B0GN81JP9R');
   assert.equal(e.scripts.length, 0); assert.equal(e.events().length, 0);
 });
+test('OpenClaw checkout links keep owned placement but omit all visitor-supplied URL values', () => {
+  const raw = fs.readFileSync(path.resolve(__dirname, '../openclaw-playbook/index.html'), 'utf8');
+  const placements = ['nav', 'hero-primary', 'preview-section', 'final-cta'];
+  const destinations = placements.map(placement =>
+    'https://nicholasrae.gumroad.com/l/openclaw-playbook?wanted=true&utm_source=nickrae&utm_medium=landing-page&utm_campaign=openclaw-playbook&utm_content='
+    + placement + '&cta_placement=' + placement);
+  for (const options of [{initialConsent:'deny'}, {allowed:true}, {allowed:true,gpc:true}]) {
+    const e = environment({...options, search:'?gclid=private&gbraid=private&wbraid=private&msclkid=private&utm_term=private&utm_source=private&utm_medium=private&utm_campaign=private&utm_content=private'});
+    e.window.location.pathname = '/openclaw-playbook/';
+    const links = [...raw.matchAll(/<a\b[^>]*\bdata-track="checkout"[^>]*>/g)].map(([tag]) => ({
+      href: tag.match(/\bhref="([^"]+)"/)[1].replaceAll('&amp;', '&'),
+      dataset: {placement: tag.match(/\bdata-placement="([^"]+)"/)[1], track: 'checkout'},
+      getAttribute(name) {return name === 'href' ? this.href : null;},
+      hasAttribute() {return false;}
+    }));
+    const query = e.document.querySelectorAll;
+    e.document.querySelectorAll = selector => ['a[href]', 'a[data-track="checkout"]'].includes(selector) ? links : query(selector);
+    for (const [, body] of raw.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      if (body.includes('document.documentElement.classList.add')) continue;
+      vm.runInNewContext(body, {window:e.window, document:e.document, URL, URLSearchParams});
+    }
+    e.document.dispatchEvent({type:'DOMContentLoaded'});
+    assert.deepEqual(links.map(link => link.href), destinations);
+    for (const link of links) e.click(link.href, link.dataset, '', {attributes:{target:'_blank'}});
+    assert.equal(e.events().length, options.allowed && !options.gpc ? 4 : 0);
+    for (const {name, params} of e.events()) {
+      assert.equal(name, 'openclaw_checkout_click');
+      assert.equal(params.link_url, 'https://nicholasrae.gumroad.com/l/openclaw-playbook');
+      assert(placements.includes(params.placement));
+    }
+    assert(!JSON.stringify(e.allEvents()).includes('private-token'));
+  }
+});
 const pplCampaignQuery = 'utm_source=youtube&utm_medium=video&utm_campaign=free_ppl_cards&utm_content=laxHqAqtRIg';
 const xArticleCampaignQuery = 'utm_source=x&utm_medium=social&utm_campaign=free_ppl_cards&utm_content=flight_funded_article';
 const googleSearchCampaignQuery = 'utm_source=google&utm_medium=cpc&utm_campaign=free_ppl_cards&utm_content=ppl_search_v1';
@@ -463,6 +496,22 @@ test('MedGuide attribution rejects missing, duplicate, malformed, unknown and wr
     }
     assert(!JSON.stringify(e.allEvents()).includes('secret'));
   }
+});
+test('Revealing the homepage answer respects privacy padding without animation or a measurement event', () => {
+  const e = environment({initialConsent: 'deny'});
+  e.window.location = new URL('https://nickrae.net/');
+  const moves = [];
+  const answer = Object.assign(new Events(), {scrollIntoView: options => moves.push({...options})});
+  e.document.getElementById = id => id === 'fuel-answer' ? answer : null;
+  e.document.dispatchEvent({type: 'DOMContentLoaded'});
+  assert.equal(moves.length, 0);
+  for (const open of [true, false]) {
+    answer.open = open;
+    answer.dispatchEvent({type: 'toggle'});
+  }
+  assert.deepEqual(moves, [{block: 'nearest', behavior: 'instant'}]);
+  assert.equal(e.allEvents().length, 0);
+  assert.equal(e.createdScripts.length, 0);
 });
 test('MedGuide newsletter campaign does not propagate into PPL links or Kit attribution, and denial keeps measurement off', () => {
   const e = environment({initialConsent: 'deny'});
@@ -862,6 +911,34 @@ test('One event per CTA click, including previously untagged previews and produc
   const payload = JSON.stringify(e.events());
   assert(!payload.includes('secret@'));assert(!payload.includes('private-token'));assert(!payload.includes('wanted='));
   e.click('mailto:secret@example.com');assert.equal(e.events().length, rows.length);
+});
+test('Both scenarios links go directly to the homepage signup and measure only consented clicks', () => {
+  const html = fs.readFileSync(path.resolve(__dirname, '../ppl-oral-exam-scenarios/index.html'), 'utf8');
+  const links = html.match(/<a\b[^>]+>/g).filter(tag => tag.includes('#free-ppl-cards'));
+  assert.equal(links.length, 2);
+  for (const [i, tag] of links.entries()) {
+    const href = tag.match(/href="([^"]+)"/)[1];
+    assert.equal(href, '/#free-ppl-cards');
+    const dataset = Object.fromEntries(
+      Array.from(tag.matchAll(/data-(event|product|placement)="([^"]+)"/g), ([, key, value]) => [key, value])
+    );
+    const e = environment({search: '?' + pplCampaignQuery + '&email=secret%40example.com'});
+    e.window.location.pathname = '/ppl-oral-exam-scenarios/';
+    const [link] = attributionLinks(e, [href]);
+    e.window.testAPI.attachGlobalTracking();
+    e.window.testAPI.preservePplAttribution();
+    assert.equal(link.href, 'https://nickrae.net/?' + pplCampaignQuery + '#free-ppl-cards');
+    assert.equal(e.click(link.href, dataset).preventCalls, 0);
+    assert.equal(e.events().length, 0);
+    e.window.NickRaePrivacy.allow();
+    assert.equal(e.click(link.href, dataset).preventCalls, 0);
+    assert.deepEqual(e.events().map(evt => evt.name), ['ppl_signup_click']);
+    const {params} = e.events()[0];
+    assert.equal(params.product, 'free_ppl_cards');
+    assert.equal(params.page_path, '/ppl-oral-exam-scenarios/');
+    assert.equal(params.placement, ['scenarios-top', 'scenarios-end'][i]);
+    assert.equal(params.link_url, 'https://nickrae.net/');
+  }
 });
 test('Flight Funded Ko-fi link sends one consented GA4 event while retaining native new-tab navigation', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../flight-funded/index.html'), 'utf8');

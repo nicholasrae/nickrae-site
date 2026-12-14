@@ -370,6 +370,13 @@ class Audit:
             self.error(source, "expected exactly five unique known workbook IDs")
             return
         asins, product_keys = {}, {}
+        home = self.pages.get(self.root / "index.html")
+        if home:
+            shelf = [(a.attrs.get("href"), a.attrs.get("data-product")) for a in home.anchors
+                     if "book" in a.attrs.get("class", "").split()]
+            expected = [(f"/aviation-workbooks/{p.get('slug')}/", p.get("product")) for p in products]
+            if Counter(shelf) != Counter(expected):
+                self.error(home.relative, "homepage shelf must link each registered workbook with its product key")
         unavailable_asins = set()
         for product in products:
             for key in ("slug", "product", "name", "pb", "kindle"):
@@ -496,6 +503,77 @@ class Audit:
         if not {"scripts", "data"}.issubset(listed):
             self.error("_config.yml", "internal scripts and data registries must be excluded from the public Jekyll build")
 
+    def check_home_and_catalog(self):
+        home = self.pages.get(self.root / "index.html")
+        catalog = self.pages.get(self.root / "apps-books/index.html")
+        if not home or not catalog:
+            self.error("Portfolio", "homepage and Apps & Books must both be available")
+            return
+        links = {a.attrs.get("href") for a in home.anchors}
+        for target in ("#free-ppl-cards", "https://nicholasrae.gumroad.com/l/ppl-oral-flashcards",
+                       "/aviation-workbooks/#instrument-sample", "/blog/vfr-fuel-reserves.html",
+                       "/apps-books/", "/apps-books/#projects"):
+            if target not in links:
+                self.error(home.relative, f"missing homepage link to {target}")
+
+        # The free-card jump should explain delivery and reach email on the first Tab.
+        signup = [n for n in home.elements if n.inside_signup]
+        controls = [n for n in signup if n.tag in {"button", "summary", "a"}
+                    or (n.tag == "input" and n.attrs.get("type") != "hidden")]
+        if not controls or controls[0].attrs.get("name") != "email_address":
+            self.error(home.relative, "email must precede the signup links and full-card preview")
+        delivery = [n for n in signup if n.tag == "p" and "PDF opens" in n.text and "only if" in n.text]
+        if not delivery or not controls or delivery[0].line >= controls[0].line:
+            self.error(home.relative, "explain immediate PDF delivery and optional tips before the email field")
+        if (len([n for n in signup if n.tag == "details" and n.attrs.get("class") == "ppl-card-preview"]) != 1
+                or not any(n.attrs.get("class") == "ppl-card-text" and "14 CFR 91.151" in n.text for n in signup)):
+            self.error(home.relative, "keep one full card preview with its sourced transcript")
+
+        lists = [n for n in self.structured.get(catalog.relative, []) if n.get("@type") == "ItemList"]
+        if len(lists) != 1:
+            self.error(catalog.relative, "expected one apps and books ItemList")
+            return
+        items = lists[0].get("itemListElement", [])
+        if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+            self.error(catalog.relative, "invalid catalog list")
+            return
+        if (lists[0].get("numberOfItems") != len(items)
+                or [i.get("position") for i in items] != list(range(1, len(items) + 1))):
+            self.error(catalog.relative, "structured list count and positions must match its entries")
+        entries = [i["item"] for i in items if isinstance(i.get("item"), dict)]
+        apps = [item for item in entries if item.get("@type") in ("MobileApplication", "SoftwareApplication")]
+        books = [item for item in entries if item.get("@type") == "Book"]
+        app_cards = [n for n in catalog.tags("article") if "app-card" in n.attrs.get("class", "").split()]
+        book_cards = [n for n in catalog.tags("article") if "book-card" in n.attrs.get("class", "").split()]
+        if not app_cards or len(app_cards) != len(apps):
+            self.error(catalog.relative, "app count differs from the structured catalog")
+        if not book_cards or len(book_cards) != len(books):
+            self.error(catalog.relative, "book count differs from the structured catalog")
+        if len(apps) + len(books) != len(items):
+            self.error(catalog.relative, "every catalog entry must be an app or a book")
+        app_index = [link for link in catalog.anchors if link.attrs.get("href") == "#apps"]
+        if len(app_index) != 1 or not re.fullmatch(rf"Apps\s*{len(apps):02d}", app_index[0].text.strip()):
+            self.error(catalog.relative, "Apps jump link must count all mobile and desktop apps")
+        targets = {a.attrs.get("href") for a in catalog.anchors}
+        absolute_targets = {urljoin(catalog.url, target) for target in targets if target}
+        if not any(app.get("@type") == "SoftwareApplication" and app.get("url") == ORIGIN + "/vitals/" for app in apps):
+            self.error(catalog.relative, "missing Vitals desktop entry in structured catalog")
+        for app, card in zip(apps, app_cards):
+            if not app.get("name") or not card.text.strip().startswith(app["name"]):
+                self.error(catalog.relative, "visible app order and names must match the structured catalog", card.line)
+            for url in {app.get("url"), app.get("downloadUrl", app.get("url"))}:
+                if not url or url not in absolute_targets:
+                    self.error(catalog.relative, f"missing public app link for {app.get('name')}")
+        for target in ("/#free-ppl-cards", "/flight-funded/", "https://pilotaitools.com/", "https://stagerail.app/",
+                       "/blog/kalshi-weather-bot.html", "/blog/openclaw-personal-ai-operations-system.html",
+                       "https://nicholasrae.github.io/runways-rescues/"):
+            if target not in targets:
+                self.error(catalog.relative, f"missing project link to {target}")
+        referrals = [a for a in catalog.anchors if a.attrs.get("href") == "https://tesla.com/get-app/referral?code=nicholas204866"]
+        if len(referrals) != 1 or "sponsored" not in referrals[0].attrs.get("rel", "").split():
+            self.error(catalog.relative, "expected one labeled Tesla referral link with Nick’s code")
+        self.stats["catalog_items"] = len(items)
+
     def check_kit(self):
         actual_pages = set()
         expected_pages = set(KIT_PAGES)
@@ -520,10 +598,32 @@ class Audit:
                     self.error(page.relative, "Kit form must be inside .ppl-signup", form.line)
                 try:
                     options = json.loads(form.attrs.get("data-options", ""))
+                    destination = options.get("settings", {}).get("after_subscribe", {})
+                    if (destination.get("action") != "redirect" or
+                            destination.get("redirect_url") != ORIGIN + "/assets/free-ppl-oral-scenario-cards.pdf"):
+                        self.error(page.relative, "signup must open the free PDF directly", form.line)
                     if options.get("settings", {}).get("return_visitor", {}).get("action") != "show":
                         self.error(page.relative, "Kit returning visitors must continue to see the form", form.line)
                 except (ValueError, TypeError):
                     self.error(page.relative, "Kit HTML embed options must be valid JSON", form.line)
+            signup = [el for el in page.elements if el.inside_signup]
+            email = [el for el in signup if el.tag == "input" and el.attrs.get("name") == "email_address"]
+            buttons = [el.text.strip() for el in signup if el.tag == "button" and el.attrs.get("data-element") == "submit"]
+            if (len(email) != 1 or email[0].attrs.get("type") != "email" or "required" not in email[0].attrs
+                    or not email[0].attrs.get("id") or email[0].attrs.get("autocomplete") != "email"
+                    or not any(el.tag == "label" and el.text.strip() and el.attrs.get("for") == email[0].attrs["id"]
+                               for el in signup)):
+                self.error(page.relative, "expected one labeled email field with autofill")
+            if buttons != ["Get my free PDF"]:
+                self.error(page.relative, "expected the same immediate PDF action on all Kit forms")
+            # The homepage uses a separate visible introduction beside the Kit form.
+            copy_class = "ppl-offer-copy" if page.relative == "index.html" else "formkit-subheader"
+            pitch = " ".join(el.text for el in signup if copy_class in el.attrs.get("class", "").split())
+            if not any(el.tag == "h2" and "5 PPL scenarios. 10 follow-up questions." in el.text
+                       and (page.relative != "index.html" or el.attrs.get("id") == "ppl-offer-heading") for el in signup):
+                self.error(page.relative, "missing the five scenarios and ten follow-up questions offer")
+            if not all(text in pitch for text in ("PDF opens right after signup", "only if", "study tips")):
+                self.error(page.relative, "explain immediate access and optional study tips")
             if "free-ppl-cards" not in page.ids:
                 self.error(page.relative, "missing free-ppl-cards anchor")
             if not any(a.attrs.get("href", "").startswith("mailto:nick@nickrae.net") and a.inside_signup for a in page.anchors):
@@ -534,12 +634,35 @@ class Audit:
             self.error("Kit placements", f"missing={sorted(expected_pages - actual_pages)}, unexpected={sorted(actual_pages - expected_pages)}")
         self.stats["kit_placements"] = len(actual_pages)
 
+    def check_ppl_cards(self):
+        for page in self.pages.values():
+            for link in page.anchors:
+                href = link.attrs.get("href", "")
+                if href.endswith("#free-ppl-cards") and href not in ("#free-ppl-cards", "/#free-ppl-cards"):
+                    self.error(page.relative, "free-card link must jump to this form or the homepage form", link.line)
+        cards = json.loads((self.root / "data/ppl-cards.json").read_text())
+        if len(cards) != 5 or any(len(c["followups"]) != 2 for c in cards):
+            self.error("PPL cards", "expected five scenarios with two follow-ups each")
+            return
+        first = cards[0]
+        sample = [first[key] for key in ("prompt", "rule", "risk", "action", "trap", "ref")]
+        sample.extend(text for pair in first["followups"] for text in pair)
+        for name in ("index.html", "aviation-workbooks/private-pilot/index.html"):
+            page = self.pages.get(self.root / name)
+            if not page or not any(all(part in el.text for part in sample)
+                                   for el in page.elements if el.attrs.get("class") in ("fuel-planning-card", "ppl-card-text")):
+                self.error(name, "fuel card must match the printable source and both follow-ups")
+            if not page or not any(a.attrs.get("href") == first["url"] and a.text == first["ref"] for a in page.anchors):
+                self.error(name, "fuel card must link to its cited regulation")
+
     def run(self):
         self.load_pages()
         self.check_pages()
         self.check_sitemap()
         self.check_workbooks()
+        self.check_home_and_catalog()
         self.check_kit()
+        self.check_ppl_cards()
         self.check_page_registry()
         return {"ok": not self.errors, "counts": dict(self.stats), "intentional_verification_files": self.ignored, "errors": self.errors}
 
