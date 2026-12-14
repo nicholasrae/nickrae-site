@@ -34,7 +34,7 @@
         "url": "https://nickrae.net/"
       },
       "datePublished": "2026-03-01",
-      "dateModified": "2026-12-01",
+      "dateModified": "2026-12-12",
       "url": "https://nickrae.net/blog/blog-cheapest-flight-hours.html",
       "image": "https://nickrae.net/assets/social/blog-cheapest-flight-hours.png",
       "description": "Compare rentals, flying clubs and safety-pilot options. Use the flight-hour cost calculator and quote worksheet to budget time you can legally log.",
@@ -166,23 +166,38 @@
   }
 </style>
 
-<script src="/assets/site.js?v=9c372369e980" defer></script>
-<script>document.documentElement.classList.add('js-nav');</script>
-<link rel="stylesheet" href="/assets/navigation.css?v=f1cfabdf97b4">
-<link rel="stylesheet" href="/assets/article.css?v=615d70b926ed">
+<script src="/assets/site.js?v=2dc8e52610da" defer></script>
+<link rel="stylesheet" href="/assets/article.css?v=0df1a85a88af">
 <link rel="icon" href="/favicon.ico?v=20261028" sizes="any"><link rel="icon" href="/assets/favicon-20261028.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-20261028-16.png" type="image/png" sizes="16x16"><link rel="icon" href="/assets/favicon-20261028-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/assets/favicon-20261028-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/assets/apple-touch-icon-20261028.png" sizes="180x180"><meta name="theme-color" content="#080d16">
 <meta property="og:image" content="https://nickrae.net/assets/social/blog-cheapest-flight-hours.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cheapest Way to Build Flight Hours in 2026: Cost Guide — Nick Rae"><meta name="twitter:image" content="https://nickrae.net/assets/social/blog-cheapest-flight-hours.png"><meta name="twitter:image:alt" content="Cheapest Way to Build Flight Hours in 2026: Cost Guide — Nick Rae">
+<link rel="stylesheet" href="/assets/site-header.css?v=90a43996137e">
+<link rel="stylesheet" href="/assets/navigation.css?v=b92055c14466">
 </head>
 <body class="article-page article-page">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<nav class="site-header" aria-label="Primary navigation"><div class="inner"><a class="logo" href="/">NICK RAE</a><button class="menu-toggle" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button><div class="nav-links" id="nav-links"><a href="/">Home</a><a href="/aviation-workbooks/">Pilot Workbooks</a><a href="/blog/" aria-current="location">Pilot Notes</a><a href="/ifr-scenario-pack/">Free IFR Pack</a><a href="/about/">About</a><a href="/#connect">Connect</a></div></div></nav>
+<nav class="site-header" aria-label="Primary navigation">
+  <div class="inner">
+    <a class="logo" id="site-home" href="/"><svg class="wings" viewBox="0 0 60 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.7"><path d="M0 9H19M4 15H17M9 21H19M41 9H60M43 15H56M41 21H51"/><circle cx="30" cy="15" r="10"/></g><path fill="currentColor" d="M30 8l6 12-6-3-6 3z"/></svg>NICK RAE</a>
+    <a class="mobile-apps" href="/apps-books/">Apps &amp; Books</a>
+    <a class="menu-toggle" href="#nav-links" aria-label="Navigation menu">☰</a>
+    <div class="nav-links" id="nav-links">
+      <a href="/aviation-workbooks/">Workbooks</a>
+      <a href="/blog/" aria-current="location">Pilot Notes</a>
+      <a href="/apps-books/">Apps &amp; Books</a>
+      <a href="/ifr-scenario-pack/">Free IFR Pack</a>
+      <a href="/about/">About</a>
+      <a href="/#connect">Connect</a>
+      <a href="#site-home" class="nav-close">Close menu ↑</a>
+    </div>
+  </div>
+</nav>
 
 <main id="main-content" tabindex="-1">
 <article>
   <div class="article-header">
     <div class="article-meta">
-      <span class="article-category">&#x2708;&#xFE0F; Aviation</span>
-      <span>March 2026 · Updated December 1, 2026</span>
+      <span class="article-category">Aviation</span>
+      <span>March 2026 · Updated December 12, 2026</span>
       <span>Nick Rae</span>
       <span>~16 min read</span>
     </div>
@@ -540,6 +555,22 @@
       error.hidden = !message;
     }
 
+    function monthsAtPace(gap, safety, paid){
+      if(gap === 0) return 0;
+      if(safety === 0 && paid === 0) return null;
+      // Use common decimal units so 30.6 / 5.1 is exactly 6, even with a split pace.
+      // The monthly fields accept arbitrary decimal precision, including exponents.
+      var parts = [gap, safety, paid].map(function(hours){
+        var [mantissa, exponent] = hours.toExponential().split('e');
+        var digits = mantissa.replace('.', '');
+        return {units:BigInt(digits), power:Number(exponent) - digits.length + 1};
+      });
+      var power = Math.min(...parts.map(part => part.power));
+      var [remaining, first, second] = parts.map(part => part.units * 10n ** BigInt(part.power - power));
+      var monthly = first + second;
+      return Number((remaining + monthly - 1n) / monthly);
+    }
+
     function calculate(track){
       var values = {};
       var invalid = [];
@@ -564,7 +595,7 @@
       var clubCost = remaining * values['club-rate'];
       var savings = schoolCost - clubCost;
       var lowCashMonthly = values['safety-hours'] + values['paid-hours'];
-      var months = remaining === 0 ? 0 : (lowCashMonthly > 0 ? Math.ceil(remaining / lowCashMonthly) : null);
+      var months = monthsAtPace(remaining, values['safety-hours'], values['paid-hours']);
       if(![remaining, schoolCost, clubCost, lowCashMonthly].every(Number.isFinite) || (months !== null && !Number.isFinite(months))){
         status.dataset.state = 'incomplete';
         status.textContent = 'Estimate incomplete. These numbers are too large to calculate. Enter smaller amounts.' + (hasEstimate ? ' The results below show your last valid estimate.' : '');
