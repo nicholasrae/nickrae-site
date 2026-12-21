@@ -510,7 +510,15 @@ class Audit:
             self.error("Portfolio", "homepage and Apps & Books must both be available")
             return
         links = {a.attrs.get("href") for a in home.anchors}
-        for target in ("#free-ppl-cards", "https://nicholasrae.gumroad.com/l/ppl-oral-flashcards",
+        # Temporary hold while the paid PPL deck is under review.
+        for page in (home, catalog, self.pages.get(self.root / "aviation-workbooks/private-pilot/index.html")):
+            if not page or not any("50-card deck is under review" in n.text for n in page.elements):
+                self.error("PPL deck", "show the temporary review notice at every former sales placement")
+            elif any("/l/ppl-oral-flashcards" in n.attrs.get("href", "") for n in page.anchors):
+                self.error(page.relative, "remove unpublished Gumroad deck links during the review")
+            elif not any(n.attrs.get("href") in ("#free-ppl-cards", "/#free-ppl-cards") for n in page.anchors):
+                self.error(page.relative, "keep the free PPL scenario alternative available")
+        for target in ("#free-ppl-cards",
                        "/aviation-workbooks/#instrument-sample", "/blog/vfr-fuel-reserves.html",
                        "/apps-books/", "/apps-books/#projects"):
             if target not in links:
