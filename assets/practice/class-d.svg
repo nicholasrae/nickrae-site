@@ -1,0 +1,11 @@
+<svg viewBox="0 0 600 144" xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path fill="none" stroke="#f7ebc6" stroke-opacity=".12" d="M36 0H0v36"/></pattern></defs>
+  <path fill="#133554" d="M0 0h600v144H0z"/>
+  <path d="M0 0h600v144H0z" fill="url(#grid)"/>
+  <path d="M422-4c-17 23-1 48 24 52s66 34 37 46c-43 18-36 37 33 55" fill="none" stroke="#357492" stroke-width="9"/>
+  <circle cx="348" cy="70" r="114" fill="#2c6793" fill-opacity=".45" stroke="#8bcaff" stroke-width="3" stroke-dasharray="13 8"/>
+  <g transform="translate(352 72) rotate(-28)" fill="#ffedc8"><rect x="-46" y="-5" width="92" height="10"/><rect x="-37" y="-3" width="74" height="6" transform="rotate(85)"/></g>
+  <path d="M12 81l198-11" stroke="#eab55b" fill="none" stroke-dasharray="4 5" stroke-width="2"/>
+  <path fill="#ffdc95" d="M203 70q-5-5-29-5l-21-34h-11l10 35-30 1-11-14h-6l3 17-3 17h6l11-14 30 1-10 35h11l21-34q24 0 29-5z"/>
+  <text x="348" y="130" font-family="monospace" font-size="17" text-anchor="middle" letter-spacing="2" fill="#c1e0f5">CLASS D</text>
+</svg>
