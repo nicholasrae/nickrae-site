@@ -13,10 +13,12 @@ h2 { font-size: clamp(1.875rem,3.6vw,2.4rem); margin-top: 2.5rem; text-wrap: bal
 p { margin: .9rem 0; color: #cbd7dc; }
 .lead { font-size: 1.15rem; color: #e6e9e7; }
 .eyebrow,.status { font: 600 .69rem/1.5 var(--nr-sans); color: var(--nr-gold); letter-spacing: .15em; text-transform: uppercase; }
-.hero { display: grid; grid-template-columns: 240px 1fr; gap: 3rem; align-items: center; }
+.hero { display: grid; grid-template-columns: minmax(200px,37%) 1fr; gap: clamp(1.5rem,4vw,3rem); align-items: center; }
+.tour { margin: 0; }
+.tour figcaption { margin-top: .7rem; color: #c1ccd2; font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
 .portrait { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 5px; }
 .facts { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; margin-block: 3rem; padding-block: 1.25rem; border-block: 1px solid #c4cccf40; }
-.fact strong { display: block; margin: 0 0 .35rem; font-size: 1.62rem; }
+.fact strong { display: block; margin: 0 0 .35rem; font-size: 1.62rem; letter-spacing: -.025em; }
 .fact span { color: #c1ccd2; font-size: .9375rem; }
 .content,[data-page="privacy"] .wrap { max-width: 740px; margin-inline: auto; }
 .actions,.buttons { display: flex; align-items: center; gap: .875rem; flex-wrap: wrap; margin-top: 1.35rem; }
@@ -29,7 +31,7 @@ footer { border-top: 1px solid #c4cccf40; padding-block: 2rem; color: #c1ccd2; f
 main footer { margin-top: 2rem; padding-bottom: 0; }
 @media(max-width:680px) {
   .hero,.facts { grid-template-columns: minmax(0,1fr); gap: 1rem; }
-  .portrait { max-width: 150px; }
-  .facts { margin: 2rem 0; }
+  .portrait { width: 100%; aspect-ratio: 2/1; object-position: 50% 44%; }
+  .facts { margin: 2rem 0; gap: 1.25rem; }
   .button,.buttons button { width: 100%; }
 }

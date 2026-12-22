@@ -8,13 +8,33 @@
 .section-heading { display: flex; flex-direction: column; align-self: start; }
 .section-heading h2 { font: 600 .6875rem/1.5 var(--nr-sans); color: #785120; text-transform: uppercase; letter-spacing: .14em; margin: 1px 0 18px; }
 .section-heading a { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid #16233125; color: #122a39; text-decoration: none; line-height: 1.5; }
-.section-heading a span { font-size: .75rem; letter-spacing: .05em; color: #815820; }
+.section-heading a > span:first-child { font-size: .75rem; letter-spacing: .05em; color: #815820; }
 .scenario-intro { display: flex; align-items: center; flex-wrap: wrap; gap: 0 2rem; }
 .scenario-intro .free {
   display: inline-flex; align-items: center; min-height: 44px; color: #edc58b; font-weight: 550;
   text-underline-offset: .28em;
 }
 .section-heading a:hover { text-decoration: underline; }
+.section-heading .short-label { display: none; }
+.section-heading a:focus-visible { outline-offset: -1px; }
+.topic-list details p:last-of-type a { display: inline-flex; align-items: center; min-height: 44px; }
+.topic-list details p:last-of-type { margin-bottom: .35rem; }
+.answer-links {
+  display: flex; flex-wrap: wrap; gap: .25rem 1.4rem;
+  padding-top: .75rem; border-top: 1px solid var(--border);
+}
+.answer-links a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; font-size: .9375rem; font-weight: 550; color: var(--text);
+}
+.answer-links a:first-child {
+  background: #122b39; color: var(--nr-paper); padding: .4rem 1rem;
+  border-radius: 4px; text-decoration: none;
+}
+.answer-links a:first-child span { color: var(--nr-gold); }
+.answer-links a:first-child:hover { background: #1e4359; }
+#follow-ups { outline: none; }
+
 .topic-list { margin: 0; border: 0; }
 .topic-list li { display: block; position: relative; padding: 0 0 36px; margin: 0 0 32px; scroll-margin-top: 1rem; }
 .topic-index { position: absolute; top: 0; right: 0; font-size: .6875rem; line-height: 1.5; letter-spacing: .1em; }
@@ -34,11 +54,21 @@
 .topic-list details[open] summary::after { content: "−"; }
 @media (max-width: 860px) {
   .section-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .section-heading { display: none; }
+  .section-heading {
+    flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    padding: 0; gap: 0 .5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+  }
+  .section-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .section-heading a { min-height: 44px; min-width: 44px; padding: 0; border: none; font-size: .875rem; font-weight: 550; color: var(--accent); }
+  .section-heading a span:first-child, .section-heading a .full-label { display: none; }
+  .section-heading a .short-label { display: inline; }
+  .answer-links { gap: .25rem .9rem; }
+  .answer-links a { font-size: .875rem; gap: .3rem; }
+  .answer-links a:first-child { padding-inline: .8rem; }
   .book-hero { padding: 25px 0 15px; }
   .book-hero h1 { font-size: clamp(2.375rem,10.6vw,3.375rem); margin: 14px 0; }
   .book-hero .hero-intro { font-size: 1rem; line-height: 1.42; text-wrap: pretty; }
-  .content-section { padding-top: 32px; }
+  .content-section { padding-top: 4px; }
   .topic-list h3 { margin: 14px 0 12px; }
   .topic-list p:not(.eyebrow) { font-size: 1rem; line-height: 1.55; }
   .topic-index,.topic-list .eyebrow { font-size: .625rem; }
@@ -48,12 +78,17 @@
   .book-hero { padding: 12px 0 6px; }
   .book-hero h1 { font-size: 2.125rem; margin: 10px 0 0; }
   .book-hero .hero-intro { display: none; }
-  .content-section { padding-top: 15px; }
+  .section-heading { margin-bottom: 1rem; }
   .topic-list h3 { margin: 9px 0; font-size: 1.5625rem; }
   .topic-list p:not(.eyebrow) { font-size: .9375rem; line-height: 1.43; }
 }
+@media (max-width: 360px) {
+  .section-heading { gap: 0 .3rem; }
+  .section-heading a { font-size: .8125rem; }
+  .answer-links a { flex: 1 1 100%; }
+}
 @media print {
-  .section-heading, .scenario-intro .free, .topic-list summary { display: none; }
+  .answer-links, .section-heading, .scenario-intro .free, .topic-list summary { display: none; }
   .topic-list li { break-inside: avoid; }
   .topic-list details::details-content { content-visibility: visible; }
 }

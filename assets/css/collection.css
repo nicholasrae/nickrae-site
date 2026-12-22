@@ -1,0 +1,69 @@
+/* Self-hosted display faces, shared by the collection and its product pages. */
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-weight: 400;
+  src: url("../fonts/newsreader-italic.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --nr-display: Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --catalog-serif: var(--nr-display);
+}
+
+/* Nick’s wing view, shared with Flight Funded. */
+:is([data-page="aviation-workbooks"] .hero,[data-page$="-workbook"] .book-hero) {
+  --wing-view: url("../home/over-water-1200.webp");
+  background:
+    linear-gradient(90deg,#091927e6 0%,#091927dc 36%,#09192790 66%,#09192712 100%),
+    linear-gradient(0deg,#0718259c,transparent 39%),
+    var(--wing-view) center 64% / cover no-repeat #112633;
+}
+[data-page="aviation-workbooks"] .hero {
+  padding-block: clamp(2.4rem,3.7vw,4.65rem);
+  background-position: center,center,center 60%;
+}
+[data-page="aviation-workbooks"] .hero-row { flex-direction: column; align-items: flex-start; }
+[data-page="aviation-workbooks"] .book-cover {
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 1px 2px #152b343d, 0 5px 7px -3px #152b3438, 3px 15px 21px -8px #0f25384a;
+}
+[data-page$="-workbook"] .book-cover,
+.book-page .book-cover {
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 1px 3px 5px #010c157d, 4px 23px 44px #02080d80;
+}
+.hero-visual picture { position: relative; }
+.hero-visual picture::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 2px 5px 5px 2px;
+  content: "";
+  background: linear-gradient(90deg,#020c1a54,#ffffff35 1.3%,#020c1a3d 3%,transparent 6%);
+}
+@media (max-width: 900px) {
+  :is([data-page="aviation-workbooks"] .hero,[data-page$="-workbook"] .book-hero) {
+    background-position: center,center,65% center;
+  }
+}
+@media (max-width: 780px) {
+  :is([data-page="aviation-workbooks"] .hero,[data-page$="-workbook"] .book-hero) {
+    background:
+      linear-gradient(180deg,#08172591 0%,#091927a8 32%,#0b1b28 88%),
+      linear-gradient(90deg,#0b1c28a3,transparent),
+      var(--wing-view) 73% center / cover no-repeat #102330;
+  }
+  [data-page="aviation-workbooks"] .hero { padding-block: 2.4rem; }
+}
+
+/* The sample ends where readers can choose the matching edition. */
+.sample-formats {
+  display: flex; align-items: center; gap: 1rem; width: fit-content;
+  margin-top: 1.75rem; padding-block: 1.25rem .25rem; border-top: 1px solid var(--border);
+  color: var(--text); font: 400 1.4rem/1.16 var(--nr-display); text-decoration: none;
+}
+.sample-formats img { flex: none; object-fit: contain; }
+.sample-formats strong { display: block; margin-top: .35rem; color: var(--nr-gold); font: 550 .9375rem/1.45 var(--nr-sans); }
+.sample-formats:hover strong { text-decoration: underline; }
+@media print { .sample-formats { display: none; } }
