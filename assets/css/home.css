@@ -212,7 +212,7 @@ body[data-page="home"] > nav.site-header > .inner { max-width: 1192px; width: mi
 .featured .binding { justify-self: center; }
 .featured .binding img { aspect-ratio: auto; max-height: clamp(6.15rem,9.1vw,8.4rem); width: auto; }
 .journal-icon { width: 100%; border-radius: 22%; box-shadow: 0 4px 9px #293e4b1f; }
-.beta { display: block; color: #704e20; font-weight: 550; margin-top: .18em; }
+.app-price { display: block; color: #704e20; font-weight: 550; margin-top: .18em; }
 .study { padding-block: clamp(44px,6.1vw,110px) 3.2rem; background: radial-gradient(ellipse at 69% 28%,#1b3748,transparent 61%); }
 .practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7.8%; align-items: center; padding-bottom: 2.6rem; }
 .study-lead h2 { font-size: clamp(3rem,5.4vw,5.7rem); line-height: .98; }
