@@ -46,7 +46,7 @@ KIT_PAGES = {
     "aviation-workbooks/private-pilot/index.html",
     "blog/checkride-prep-guide.html", "blog/student-pilot-apps-2026.html",
 }
-FLIGHT_STORIES_BETA = "https://testflight.apple.com/join/DvKYjP6M"
+FLIGHT_STORIES_STORE = "https://apps.apple.com/us/app/flight-stories/id6818369140"
 WORKBOOK_IDS = {"ppl", "instrument", "commercial", "multi-engine", "vfr-radio"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 CSS_URL = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.I | re.S)
@@ -671,6 +671,9 @@ class Audit:
             ("/apps-books/", None, None),
         ]:
             self.error(home.relative, "check the three aviation features, their tracking and the full catalog link")
+        journal = next((a.text for a in home.anchors if a.attrs.get("href") == "/apps-books/#flight-stories"), "")
+        if not all(term in journal for term in ("Free", "Pro", "$4.99")) or "TestFlight" in journal:
+            self.error(home.relative, "show Flight Stories free access and the Pro price on the homepage")
         photos = [img.attrs["src"] for img in home.tags("img") if img.attrs.get("src", "").startswith("/assets/home/")]
         if sorted(photos) != ["/assets/home/nick-in-flight-1120.webp", "/assets/home/nick-pensacola-1440.webp",
                              "/assets/home/over-water-1200.webp"]:
@@ -720,8 +723,18 @@ class Audit:
                         or "Instructor-only preview" not in card.text or "No public enrollment" not in card.text):
                     self.error(catalog.relative, "Ceilo must stay instructor-only with no public invite or download")
                 continue
-            if slug == "flight-stories" and item.get("downloadUrl") != FLIGHT_STORIES_BETA:
-                self.error(catalog.relative, "missing Flight Stories public beta link")
+            if slug == "flight-stories":
+                offer = item.get("offers") or {}
+                if (item.get("downloadUrl") != FLIGHT_STORIES_STORE or item.get("url") != "https://flightstories.app/"
+                        or offer.get("url") != FLIGHT_STORIES_STORE or offer.get("price") != "0.00"
+                        or offer.get("priceCurrency") != "USD" or offer.get("eligibleRegion") != "US"):
+                    self.error(catalog.relative, "Flight Stories must link to its free U.S. App Store download and website")
+                primary = [a for a in catalog.anchors if a.article_id == slug
+                           and "catalog-primary" in a.attrs.get("class", "").split()]
+                if (len(primary) != 1 or primary[0].attrs.get("href") != FLIGHT_STORIES_STORE
+                        or primary[0].attrs.get("data-product") != "flight_stories"
+                        or not all(term in card.text for term in ("Free", "Pro", "one-time", "$4.99"))):
+                    self.error(catalog.relative, "keep the tracked App Store action and one-time Pro price on Flight Stories")
             for key in ("url", "downloadUrl", "sameAs"):
                 if (key == "url" or key in item) and item.get(key) not in urls:
                     self.error(catalog.relative, f"missing {key} on {name}", card.line)
@@ -733,8 +746,10 @@ class Audit:
             if re.search(r"\b(?:PetFace|SleepGate|SpendSlap)\b", contents, re.I):
                 self.error(path.name, "archived prototypes must stay out of public pages")
             invites = re.findall(r"(?:https?:)?//testflight\.apple\.com/join/[a-zA-Z0-9]+", contents, re.I)
-            if set(invites) - {FLIGHT_STORIES_BETA}:
-                self.error(path.name, "unrecognized TestFlight invitation on a public page")
+            if invites:
+                self.error(path.name, "unexpected TestFlight invitation on a public page")
+            if path.name == "llms.txt" and FLIGHT_STORIES_STORE not in contents:
+                self.error(path.name, "missing Flight Stories U.S. App Store link")
         for target in ("/#free-ppl-cards", "/flight-funded/", "https://pilotaitools.com/", "https://stagerail.app/",
                        "https://github.com/nicholasrae/Lidlight-macOS", "/openclaw-playbook/",
                        "/blog/kalshi-weather-bot.html", "/blog/openclaw-personal-ai-operations-system.html",
