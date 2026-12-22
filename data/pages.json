@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-22",
   "policy": "Dates track substantive content revisions. Visual and shared accessibility changes do not reset editorial review dates.",
   "pages": [
     {
       "path": "about/index.html",
       "url": "https://nickrae.net/about/",
-      "last_content_change": "2026-12-12",
+      "last_content_change": "2026-12-22",
       "social_image": "https://nickrae.net/assets/social/about.png"
     },
     {
       "path": "apps-books/index.html",
       "url": "https://nickrae.net/apps-books/",
-      "last_content_change": "2026-12-12",
-      "social_image": "https://nickrae.net/assets/social/about.png"
+      "last_content_change": "2026-12-22",
+      "social_image": "https://nickrae.net/assets/social/apps-books-20261222.png"
     },
     {
       "path": "aviation-workbooks/commercial-pilot/index.html",
@@ -23,13 +23,13 @@
     {
       "path": "aviation-workbooks/index.html",
       "url": "https://nickrae.net/aviation-workbooks/",
-      "last_content_change": "2026-12-12",
+      "last_content_change": "2026-12-19",
       "social_image": "https://nickrae.net/assets/social/aviation-workbooks.png"
     },
     {
       "path": "aviation-workbooks/instrument-rating/index.html",
       "url": "https://nickrae.net/aviation-workbooks/instrument-rating/",
-      "last_content_change": "2026-12-12",
+      "last_content_change": "2026-12-21",
       "social_image": "https://nickrae.net/assets/social/instrument-rating.png"
     },
     {
@@ -41,7 +41,7 @@
     {
       "path": "aviation-workbooks/private-pilot/index.html",
       "url": "https://nickrae.net/aviation-workbooks/private-pilot/",
-      "last_content_change": "2026-12-12",
+      "last_content_change": "2026-12-19",
       "social_image": "https://nickrae.net/assets/social/private-pilot.png"
     },
     {
@@ -65,7 +65,7 @@
     {
       "path": "blog/blog-commercial-pilot.html",
       "url": "https://nickrae.net/blog/blog-commercial-pilot.html",
-      "last_content_change": "2026-10-13",
+      "last_content_change": "2026-12-20",
       "social_image": "https://nickrae.net/assets/social/blog-commercial-pilot.png"
     },
     {
@@ -89,7 +89,7 @@
     {
       "path": "blog/commercial-pilot-workbook-live.html",
       "url": "https://nickrae.net/blog/commercial-pilot-workbook-live.html",
-      "last_content_change": "2026-04-06",
+      "last_content_change": "2026-12-19",
       "social_image": "https://nickrae.net/assets/social/commercial-pilot-workbook-live.png"
     },
     {
@@ -179,7 +179,7 @@
     {
       "path": "blog/vfr-fuel-reserves.html",
       "url": "https://nickrae.net/blog/vfr-fuel-reserves.html",
-      "last_content_change": "2026-11-24",
+      "last_content_change": "2026-12-14",
       "social_image": "https://nickrae.net/assets/social/pilot-notes.png"
     },
     {
@@ -197,7 +197,7 @@
     {
       "path": "flight-funded/index.html",
       "url": "https://nickrae.net/flight-funded/",
-      "last_content_change": "2026-12-12",
+      "last_content_change": "2026-12-22",
       "social_image": "https://nickrae.net/assets/social/flight-funded.png"
     },
     {
@@ -215,8 +215,8 @@
     {
       "path": "index.html",
       "url": "https://nickrae.net/",
-      "last_content_change": "2026-12-12",
-      "social_image": "https://nickrae.net/assets/social/home-20261028.png"
+      "last_content_change": "2026-12-22",
+      "social_image": "https://nickrae.net/assets/social/home-20261222.png"
     },
     {
       "path": "inflection-point/index.html",
