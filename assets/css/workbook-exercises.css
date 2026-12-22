@@ -1,0 +1,43 @@
+/* December workbook excerpts. Use native controls so practice works offline. */
+.worked-sample .preview-grid { gap: clamp(1.5rem,4.5vw,4.4rem); }
+.worked-sample .exercise { margin: 0; min-inline-size: 0; border: 0; padding: 0; }
+.worked-sample legend {
+  color: var(--text); font: 400 clamp(1.25rem,2vw,1.55rem)/1.38 var(--serif);
+  max-width: 100%; padding: 0; margin-bottom: 1.15rem;
+}
+.worked-sample .choice {
+  display: flex; align-items: baseline; gap: .8rem; margin-bottom: .5rem; padding: .7rem .9rem;
+  border: 1px solid var(--border); border-radius: .4rem; line-height: 1.48; cursor: pointer;
+}
+.worked-sample .choice:hover { border-color: var(--muted); }
+.worked-sample .choice:has(:checked) { background: #243b44; border-color: var(--gold); }
+.worked-sample .choice:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.worked-sample .choice input { accent-color: var(--gold); width: 1rem; height: 1rem; margin: 0; flex: none; }
+.worked-sample .choice strong { color: var(--gold); margin-right: .45rem; }
+.worked-sample .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.worked-sample .oral { margin-top: 1.3rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.worked-sample .oral p { margin-top: .45rem; }
+.worked-sample .oral h3 { font-size: 1.08rem; margin-bottom: .65rem; }
+.worked-sample .sample-details { margin: 1rem 0 0; }
+.worked-sample .sample-details summary { line-height: 1.5; text-wrap: pretty; }
+.worked-sample .sample-details .sample-details { margin-top: .75rem; border-bottom: 0; }
+.worked-sample .print-copy { min-width: 0; padding: 1.4rem; background: var(--bg-2); border-radius: .5rem; }
+.worked-sample .print-copy .button { margin-top: 1.15rem; text-align: center; }
+.worked-sample .print-copy .excerpt img { padding: .28rem; background: white; }
+.worked-sample .print-copy .edition-info { margin-top: 1.1rem; font-size: .95rem; line-height: 1.6; color: var(--muted); }
+.worked-sample .print-copy .edition-info a { display: inline-block; margin-top: .7rem; }
+.worked-sample .key-text { border-left: 2px solid var(--accent); padding-left: 1rem; }
+.worked-sample .key-text strong { color: var(--text); }
+.worked-sample .key-text p + p { margin-top: .6rem; }
+.worked-sample .source-note { max-width: 85ch; margin-top: 1.4rem; }
+@media (max-width: 900px) {
+  .worked-sample .preview-grid { grid-template-columns: minmax(0,1fr); }
+  .worked-sample .print-copy { padding: 1.1rem; }
+}
+@media print {
+  .worked-sample .print-copy { display: none; }
+  .worked-sample .exercise, .worked-sample .choice { color: #111; break-inside: avoid; }
+}
+.worked-sample .key-text + p { margin-top: .9rem; }
+.worked-sample :is(.oral h3, .excerpt figcaption, .exercise legend) { text-wrap: pretty; }
+.worked-sample .sample-details .eyebrow { margin-bottom: .7rem; }

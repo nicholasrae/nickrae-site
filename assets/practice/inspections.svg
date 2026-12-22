@@ -1,0 +1,13 @@
+<svg viewBox="0 0 600 144" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dial" x2="0" y2="1"><stop stop-color="#142f42"/><stop offset="1" stop-color="#345469"/></linearGradient>
+    <pattern id="mark" patternUnits="userSpaceOnUse" width="40" height="16"><path d="M0 0v16m10-16v8m10-8v8m10-8v8" stroke="#93a8ac" fill="none" stroke-width="2"/></pattern>
+  </defs>
+  <path fill="url(#dial)" d="M0 0h600v144H0z"/>
+  <path fill="url(#mark)" d="M0 0h600v16H0zm0 0" />
+  <path fill="url(#mark)" transform="translate(0 144) scale(1 -1)" d="M0 0h600v16H0z"/>
+  <rect x="191" y="40" width="158" height="64" rx="6" fill="#0e2233" stroke="#879da9"/>
+  <path stroke="#567084" d="M243 40v64m54-64v64"/><path stroke="#516472" opacity=".6" d="M192 72h156"/>
+  <text x="206" y="88" font-size="44" font-weight="bold" font-family="monospace" letter-spacing="26" fill="#ffdc95">101</text>
+  <text x="368" y="79" font-family="monospace" font-size="20" letter-spacing="1" fill="#e3eceb">HRS</text>
+</svg>

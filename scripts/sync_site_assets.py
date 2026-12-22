@@ -20,6 +20,9 @@ def header_for(path, template):
     if path == "index.html":
         return template
     header = template.replace(' aria-current="page"', '')
+    # Only the homepage has an on-page workbook shelf.
+    header = header.replace('<a class="mobile-apps" href="#workbooks">Workbooks</a>',
+                            '<a class="mobile-apps" href="/apps-books/">Apps &amp; Books</a>')
     header = header.replace('href="#workbooks" data-product="aviation_workbooks" data-placement="home-nav"',
                             'href="/aviation-workbooks/"')
     header = header.replace('href="#connect"', 'href="/#connect"')
@@ -37,20 +40,37 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     write = parser.parse_args().write
-    template = NAV.search((ROOT / 'index.html').read_text()).group()
+    home = (ROOT / 'index.html').read_text()
+    template = NAV.search(home).group()
+    # A workbook can open its own excerpt offline. Keep its content and the
+    # shared dialog in sync with the shelf without fetching another page.
+    dialog = re.search(r'<dialog id="reader".*?</dialog>', home, re.S).group()
+    excerpts = {}
+    for item in re.findall(r'<li class="volume".*?</li>', home, re.S):
+        path, label = re.search(r'<a class="book" href="/([^"]+)"[^>]*>([^<]+)</a>', item).groups()
+        excerpt = re.search(r'<template>(.*?)</template>', item, re.S).group(1)
+        excerpts[path + 'index.html'] = f'<template id="workbook-excerpt" data-label="{label}">{excerpt}</template>'
+    marker = re.compile(r'<!-- Workbook preview -->.*?<!-- End workbook preview -->', re.S)
     files = subprocess.check_output(['git', 'ls-files', '-z', '*.html'], cwd=ROOT).decode().split('\0')[:-1]
     differences = []
     for path in files:
         file = ROOT / path
         original = file.read_text()
         text = NAV.sub(lambda _: header_for(path, template), original)
+        if path in excerpts:
+            block = "\n".join(["<!-- Workbook preview -->", excerpts[path],
+                               dialog.replace("home-reader-", "workbook-reader-"),
+                               "<!-- End workbook preview -->"])
+            if len(marker.findall(text)) != 1:
+                raise SystemExit(f"Missing or duplicate workbook preview markers in {path}")
+            text = marker.sub(lambda _: block, text)
         text = ASSET.sub(lambda m: f'{m[1]}?v={digest(m[2])}"', text)
         if original != text:
             differences.append(path)
             if write:
                 file.write_text(text)
     if differences and not write:
-        raise SystemExit("Stale header or asset version. Run python3 scripts/sync_site_assets.py --write\n"
+        raise SystemExit("Stale header, workbook preview or asset version. Run python3 scripts/sync_site_assets.py --write\n"
                          + "\n".join(differences))
     print(f"Shared headers and cache keys verified in {len(files)} HTML sources. Refreshed {len(differences)}.")
 

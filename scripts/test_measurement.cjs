@@ -109,7 +109,7 @@ function environment({allowed = false, initialConsent = allowed ? 'allow' : null
   const marker = fixtureSource.lastIndexOf('})();');
   assert(marker > 0);
   const instrumented = fixtureSource.slice(0, marker) +
-    'window.testAPI = {attachGlobalTracking, measurePplSignup, preservePplAttribution, attachPplNativeAttribution, attachPplAmazonAttribution, refreshPplAmazonLinks};\n' + fixtureSource.slice(marker);
+    'window.testAPI = {signupError, attachGlobalTracking, measurePplSignup, preservePplAttribution, attachPplNativeAttribution, attachPplAmazonAttribution, refreshPplAmazonLinks};\n' + fixtureSource.slice(marker);
   vm.runInNewContext(instrumented, context, {filename: site});
   const allEvents = () => Array.from(window.dataLayer || []).filter(x => x[0] === 'event').map(x => ({name: x[1], params: x[2]}));
   const events = () => allEvents().filter(x => x.name !== 'page_view');
@@ -154,6 +154,16 @@ function signupFixture(afterSubscribe) {
   return {signup, form, statuses, submit, complete, addSuccess};
 }
 function test(name, fn) { fn(); tests.push(name); }
+
+test('Plain signup failure messages preserve useful Kit validation', () => {
+  const {signupError} = environment().window.testAPI;
+  for (const text of ['TypeError: Failed to fetch','TypeError: Load failed','NetworkError when attempting to fetch resource.']) {
+    assert.match(signupError(text), /Check your connection and try again/);
+  }
+  assert.match(signupError('Unprocessable Entity'), /Check your email address and try again/);
+  assert.equal(signupError('Already subscribed.'),'Already subscribed.');
+  assert.equal(signupError(''),'');
+});
 
 test('Fresh no-consent state loads no Google script and queues no clicks', () => {
   const e = environment(); e.window.testAPI.attachGlobalTracking();

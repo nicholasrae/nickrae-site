@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flight Funded — KDP Workbooks Funding Pilot Hours</title>
-<meta name="description" content="Flight Funded tracks Nick Rae's flight hours and KDP aviation workbook royalties from 393.1 hours toward a 500-hour planning threshold.">
-<meta property="og:title" content="Flight Funded — KDP Workbooks Funding Pilot Hours">
-<meta property="og:description" content="Track flight hours and KDP aviation workbook royalties from 393.1 hours toward a 500-hour planning threshold.">
+<title>Flight Funded — Book Royalties and My 500-Hour Goal</title>
+<meta name="description" content="Nick Rae is building time toward his first paid flying job. Follow his progress to 500 hours and see how much flight time his book royalties could cover.">
+<meta property="og:title" content="Flight Funded — Book Royalties and My 500-Hour Goal">
+<meta property="og:description" content="Nick Rae is building time toward his first paid flying job. Follow his progress to 500 hours and see how much flight time his book royalties could cover.">
 <meta property="og:url" content="https://nickrae.net/flight-funded/">
 <meta property="og:type" content="website">
 
@@ -26,9 +26,10 @@
   "@graph": [
     {
       "@type": "WebPage",
-      "name": "Flight Funded — KDP Workbooks Funding Pilot Hours",
+      "name": "Flight Funded — Book Royalties and My 500-Hour Goal",
       "url": "https://nickrae.net/flight-funded/",
-      "description": "Track flight hours and KDP aviation workbook royalties from 393.1 hours toward a 500-hour planning threshold.",
+      "dateModified": "2026-12-22",
+      "description": "Nick Rae is building time toward his first paid flying job. Follow his progress to 500 hours and see how much flight time his book royalties could cover.",
       "author": {
         "@type": "Person",
         "@id": "https://nickrae.net/#person",
@@ -60,14 +61,14 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --ink: #0d1b26;
-    --paper: #f7f4ec;
-    --gold: #f0cd95;
-    --bronze: #765224;
+    --ink: #0a1b2a;
+    --paper: #f6f2e9;
+    --gold: #f4cd94;
+    --bronze: #69481e;
     --hairline: #22394a35;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --serif: var(--nr-display);
   }
-  body { margin: 0; background: var(--ink); color: var(--paper); font: 1rem/1.6 "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font: 1rem/1.6 var(--nr-sans); -webkit-font-smoothing: antialiased; }
   main, footer { overflow-wrap: anywhere; }
   h1, h2, h3, p, dl, dd { margin: 0; }
   h1, h2, h3 { font: 400 2rem/1.1 var(--serif); letter-spacing: -.035em; text-wrap: balance; }
@@ -79,23 +80,25 @@
   main [id] { scroll-margin-top: 6rem; }
   .skip-link { position: fixed; top: -6rem; left: 1rem; z-index: 200; background: white; color: var(--ink); padding: .65rem .9rem; }
   .skip-link:focus { top: .75rem; }
-  .container { width: min(1160px, 88%); margin-inline: auto; }
-  .kicker, .update-date, .log-label, .figures dt {
-    font-size: .7rem; font-weight: 600; line-height: 1.5; letter-spacing: .13em; text-transform: uppercase;
+  .container { width: min(1192px, 88%); margin-inline: auto; }
+  @media (min-width: 1490px) {
+    .container { width: min(80%, 1360px); }
   }
-  .kicker { display: flex; align-items: center; gap: .9rem; color: var(--gold); }
-  .kicker::before { content: ""; width: 2.1rem; height: 1px; background: currentColor; }
+  .kicker, .update-date, .log-label, .sales th[scope="col"], .hours-label {
+    font: 500 .96rem/1.35 var(--nr-sans); letter-spacing: normal;
+  }
+  .kicker { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+  .kicker time { border-left: 1px solid #a8906e; padding-left: .55rem; }
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
     grid-template-areas: "copy log" "actions log";
     gap: 1.7rem 7%;
-    padding-block: clamp(3.5rem, 6vw, 6rem);
+    padding-block: clamp(2.4rem, 5vw, 5.2rem);
   }
   .hero-copy { grid-area: copy; align-self: end; }
-  h1 { font-size: clamp(3.2rem, 6.2vw, 5.6rem); letter-spacing: -.045em; line-height: 1.04; margin: 1.2rem 0; }
-  h1 em { color: var(--gold); }
-  .lead { color: #d6dfe2; font-size: clamp(1.08rem, 1.4vw, 1.2rem); max-width: 42ch; line-height: 1.5; text-wrap: pretty; }
+  h1 { font-size: clamp(3.2rem, 6.2vw, 5.6rem); letter-spacing: -.045em; line-height: 1; color: #fffaf0; margin-bottom: 1.1rem; }
+  .lead { color: #d6dfe2; font-size: clamp(1.08rem, 1.4vw, 1.2rem); max-width: 46ch; line-height: 1.5; text-wrap: pretty; }
   .actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; align-items: center; align-self: start; }
   .actions a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .95rem; color: var(--paper); }
   .actions .primary { background: var(--gold); padding: .78rem 1.3rem; color: var(--ink); text-decoration: none; font-weight: 600; border-radius: 4px; }
@@ -103,7 +106,7 @@
   .logbook { grid-area: log; align-self: center; background: var(--paper); color: var(--ink); border-radius: 5px; padding: clamp(1.5rem, 3.3vw, 2.65rem); }
   .log-label, .log-scale { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
   .log-label { color: var(--bronze); }
-  .log-label time { color: #445561; letter-spacing: .08em; }
+  .log-label time { color: #445561; }
   .hours { font: 400 clamp(3.7rem, 6.8vw, 5.7rem)/1 var(--serif); letter-spacing: -.052em; margin: 1.25rem 0; }
   .hours span { font-size: .35em; color: #354b58; letter-spacing: -.02em; white-space: nowrap; }
   .meter { display: block; width: 100%; height: .375rem; background: #d9d4c5; }
@@ -114,14 +117,23 @@
   .estimate { margin-top: 1.45rem; border-top: 1px solid var(--hairline); padding-top: 1.15rem; font-size: 1rem; line-height: 1.5; }
   .estimate strong { color: var(--bronze); }
   .ledger { background: var(--paper); color: var(--ink); padding-block: clamp(2.5rem, 5vw, 4rem); }
-  .ledger a, .ledger .kicker, .figures dt { color: var(--bronze); }
-  .ledger h2 { margin: .85rem 0 1.9rem; }
-  .figures { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 5%; }
-  .figures div { display: grid; align-content: start; gap: .5rem; padding-block: 1.25rem; border-top: 1px solid var(--hairline); }
-  .figures dd { font: 400 clamp(2.5rem, 4vw, 3.4rem)/1.1 var(--serif); letter-spacing: -.04em; }
-  .figures dd span { display: block; color: #344854; font: 400 .96rem/1.55 "Helvetica Neue", Arial, sans-serif; letter-spacing: normal; margin-top: .6rem; }
+  .ledger a, .ledger .kicker, .sales th[scope="col"], .hours-label { color: var(--bronze); }
+  .ledger h2 { margin: .85rem 0 1.6rem; }
+  .sales { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 6%; align-items: center; }
+  .sales table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .sales :is(th, td) { text-align: right; padding: .8rem 0 .8rem 1rem; border-bottom: 1px solid var(--hairline); }
+  .sales th:first-child { text-align: left; padding-left: 0; }
+  .sales th[scope="col"] { vertical-align: bottom; font-size: .88rem; font-weight: 600; }
+  .sales th[scope="row"] { font-weight: 400; }
+  .sales td { white-space: nowrap; }
+  .sales td:last-child { font-size: 1.12rem; }
+  .sales tr.lifetime > * { font-weight: 650; border-bottom-color: var(--bronze); }
+  .equivalent { border-left: 1px solid var(--hairline); padding: .35rem 0 .35rem clamp(1.5rem, 4vw, 3.25rem); }
+  .equivalent .quantity { margin: .65rem 0; font: 400 clamp(2.6rem, 4.7vw, 4.25rem)/1.06 var(--serif); letter-spacing: -.04em; }
+  .equivalent .quantity span { font-size: .67em; }
+  .equivalent p:last-child { max-width: 37ch; color: #344854; }
   .fine-print { color: #344854; font-size: .94rem; line-height: 1.6; max-width: 78ch; }
-  .ledger .fine-print { margin: .35rem 0 1.6rem; }
+  .ledger .fine-print { margin: 1.1rem 0 1.6rem; }
   .ledger .fine-print a { display: inline-block; }
   details { border-top: 1px solid var(--hairline); }
   summary { padding-block: 1.05rem; cursor: pointer; font-weight: 550; }
@@ -131,22 +143,27 @@
 
   .updates-section { padding-block: clamp(2.75rem, 5vw, 5rem); --hairline: #dbe5ed36; }
   .updates-section h2 { margin: 0 0 .65rem; }
-  .updates-note, .update-text { color: #ced9df; }
+  .updates-note, .update-text, .history { max-width: 74ch; color: #ced9df; }
   .updates-note { margin-bottom: 2rem; }
   .updates-section summary::marker, .update-date { color: var(--gold); }
+  .update-date { font-size: 1rem; }
+  .updates-grid { border-block: 1px solid var(--hairline); margin-bottom: 1.2rem; }
   .update-row {
     display: grid;
     grid-template-columns: minmax(130px, 22%) minmax(0, 72ch);
     gap: .8rem 3%;
-    padding-block: 2rem;
-    border-top: 1px solid var(--hairline);
+    padding-block: 1.6rem;
   }
+  .update-row + .update-row { border-top: 1px solid var(--hairline); }
   .update-row > :not(.update-date) { grid-column: 2; }
-  .update-date { padding-top: .25rem; }
-  .update-text strong { font: 400 clamp(1.35rem, 2.2vw, 1.7rem)/1.25 var(--serif); color: var(--paper); letter-spacing: -.02em; display: block; margin-bottom: .5rem; }
-  .update-meta { display: flex; flex-wrap: wrap; gap: .5rem 0; color: var(--gold); font-size: .85rem; }
-  .update-meta > span { padding-right: .85rem; margin-right: .85rem; line-height: 1.25; }
-  .update-meta > span:not(:last-child) { border-right: 1px solid var(--hairline); }
+  .update-row details { border: 0; }
+  .update-row summary { padding: .4rem 0; }
+  .update-text + .update-text { margin-top: .6rem; }
+  .month { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .month dt { color: #ced9df; font-size: .9rem; }
+  .month dd { font: 400 clamp(1.3rem, 2.25vw, 2rem)/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+  .history { padding-left: 1.25rem; }
+  .history li + li { margin-top: .75rem; }
   .reading, footer { border-top: 1px solid #dbe5ed36; padding-block: 2.5rem; }
   .reading ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .reading a { display: inline-block; padding-block: .7rem; }
@@ -158,42 +175,54 @@
     .actions a { font-size: .875rem; gap: .4rem; }
     .actions .primary { padding-inline: .8rem; }
     .history-grid, .reading ul { grid-template-columns: 1fr 1fr; }
-    .figures { gap: 3%; }
-    .figures dt { font-size: .64rem; }
+    .sales { gap: 3%; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   }
   @media (max-width: 780px) {
     .container { width: min(89.5%, 540px); }
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "log" "actions"; padding-block: 2rem; gap: 1.35rem; }
-    .kicker, .log-label { font-size: .65rem; letter-spacing: .1em; }
-    h1 { font-size: clamp(2.8rem, 12.1vw, 4rem); margin: .8rem 0; }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "log" "actions"; padding-block: 2.15rem; gap: 1.35rem; }
+    .kicker, .log-label, .hours-label { font-size: .9rem; }
+    .log-label { gap: .2rem .6rem; }
+    h1 { font-size: clamp(2.85rem, 13.7vw, 4rem); }
     .lead { font-size: 1rem; }
     .logbook { padding: 1.4rem; }
     .hours { font-size: 4rem; margin-block: .9rem 1.2rem; }
     .estimate { margin-top: 1rem; padding-top: .8rem; font-size: .94rem; }
-    .actions { gap: .5rem 1.2rem; }
-    .actions .primary { padding: .7rem .95rem; }
+    .actions { gap: .6rem 1rem; }
+    .actions .primary { padding: .7rem .8rem; }
     .actions a { font-size: .9rem; }
     .log-scale { font-size: .83rem; }
     .ledger { padding-block: 2.1rem; }
     .ledger h2 { margin-bottom: 1.2rem; }
-    .figures, .history-grid, .reading ul, .update-row { grid-template-columns: minmax(0, 1fr); }
-    .figures { gap: 0; }
-    .figures dt { font-size: .7rem; }
-    .figures dd { font-size: 2.3rem; }
-    .update-row { padding: 1.45rem 0; }
+    .sales, .history-grid, .reading ul, .update-row { grid-template-columns: minmax(0, 1fr); }
+    .sales { gap: 1.4rem; }
+    .sales table { table-layout: fixed; }
+    .sales :is(th, td) { padding: .75rem 0 .75rem .35rem; font-size: .93rem; }
+    .sales th[scope="col"] { font-size: .82rem; }
+    .sales th:first-child { width: 38%; }
+    .sales th:nth-child(2) { width: 24%; }
+    .sales td:last-child { font-size: 1rem; }
+    .equivalent { padding: 0; border: 0; }
+    .equivalent .quantity { margin: .4rem 0; }
+    .update-row { padding-block: 1.3rem; }
+    .month { grid-template-columns: .84fr 1.1fr 1fr; }
+    .month dt { font-size: .8rem; }
     .update-row > :not(.update-date) { grid-column: 1; }
   }
+  @media (max-width: 385px) {
+    .actions { gap: .5rem .8rem; }
+    .actions a { font-size: .84rem; }
+    .actions .primary { padding-inline: .5rem; }
+  }
   @media (max-width: 365px) {
-    .hero { gap: 1rem; padding-block: 1.35rem; }
+    .hero { gap: 1rem; padding-block: 1.5rem; }
+    .lead { font-size: .98rem; }
     .logbook { padding: 1rem; }
     .hours { font-size: 3.3rem; }
-    .actions { gap: .75rem; }
-    .actions a { font-size: .82rem; }
-    .actions .primary { padding-inline: .65rem; }
+    .actions a span[aria-hidden] { display: none; }
+    .sales th[scope="col"] { font-size: .75rem; }
   }
   @media (max-width: 400px) and (max-height: 760px) {
     .hero { gap: .9rem; padding-block: 1.15rem; }
-    .hero .kicker { display: none; }
     h1 { margin: 0 0 .65rem; }
     .lead { font-size: .95rem; line-height: 1.4; }
     .hours { margin-block: .65rem .95rem; }
@@ -206,13 +235,13 @@
 </style>
 
 
-<script src="/assets/site.js?v=2dc8e52610da" defer></script>
+<script src="/assets/site.js?v=93c6e957466f" defer></script>
 
 
 <link rel="icon" href="/favicon.ico?v=20261028" sizes="any"><link rel="icon" href="/assets/favicon-20261028.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-20261028-16.png" type="image/png" sizes="16x16"><link rel="icon" href="/assets/favicon-20261028-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/assets/favicon-20261028-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/assets/apple-touch-icon-20261028.png" sizes="180x180"><meta name="theme-color" content="#080d16">
 <meta property="og:image" content="https://nickrae.net/assets/social/flight-funded.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Flight Funded — Nick Rae"><meta name="twitter:image" content="https://nickrae.net/assets/social/flight-funded.png"><meta name="twitter:image:alt" content="Flight Funded — Nick Rae">
 
-<link rel="stylesheet" href="/assets/site-header.css?v=90a43996137e">
+<link rel="stylesheet" href="/assets/site-header.css?v=7ba8c675d3ab">
 <link rel="stylesheet" href="/assets/navigation.css?v=b92055c14466">
 </head>
 <body>
@@ -220,7 +249,7 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <nav class="site-header" aria-label="Primary navigation">
   <div class="inner">
-    <a class="logo" id="site-home" href="/"><svg class="wings" viewBox="0 0 60 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.7"><path d="M0 9H19M4 15H17M9 21H19M41 9H60M43 15H56M41 21H51"/><circle cx="30" cy="15" r="10"/></g><path fill="currentColor" d="M30 8l6 12-6-3-6 3z"/></svg>NICK RAE</a>
+    <a class="logo" id="site-home" href="/"><svg class="wings" viewBox="0 0 60 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.7"><path d="M0 9H19M4 15H17M9 21H19M41 9H60M43 15H56M41 21H51"/><circle cx="30" cy="15" r="10"/></g><path fill="currentColor" d="M30 8l6 12-6-3-6 3z"/></svg><span>Nick Rae</span><small>Commercial pilot</small></a>
     <a class="mobile-apps" href="/apps-books/">Apps &amp; Books</a>
     <a class="menu-toggle" href="#nav-links" aria-label="Navigation menu">☰</a>
     <div class="nav-links" id="nav-links">
@@ -238,9 +267,8 @@
 <main id="main-content" tabindex="-1">
   <header class="hero container">
     <div class="hero-copy">
-      <p class="kicker">Nick Rae’s flight log</p>
-      <h1 id="page-title">Flight <em>Funded</em></h1>
-      <p class="lead">As I work toward 500 hours, how much flying can my workbook royalties pay for?</p>
+      <h1 id="page-title">Flight Funded</h1>
+      <p class="lead">I started flying at 44. Now I’m building time toward my first paid flying job. At 500 hours, I’ll compare my logbook with current openings to see where I can apply. My books and apps help pay for my flying.</p>
     </div>
     <div class="logbook">
       <p class="log-label">ForeFlight report <time datetime="2026-12-10">Dec 10, 2026</time></p>
@@ -252,61 +280,47 @@
       <p class="estimate">At $200 per hour, the remaining flight time would cost <strong>$21,380</strong>.</p>
     </div>
     <div class="actions">
-      <a href="#updates" class="primary">See the receipts <span aria-hidden="true">↓</span></a>
-      <a href="https://ko-fi.com/nickrae/goal?g=0" target="_blank" rel="noopener" data-event="kofi_goal_click" data-product="flight_funded" data-placement="flight-funded-progress" aria-label="Support the 500-hour goal on Ko-fi (opens in a new tab)">Support on Ko-fi <span aria-hidden="true">↗</span></a>
+      <a href="#updates" class="primary">See sales and ad costs <span aria-hidden="true">↓</span></a>
+      <a href="https://ko-fi.com/nickrae/goal?g=0" target="_blank" rel="noopener" data-event="kofi_goal_click" data-product="flight_funded" data-placement="flight-funded-progress" aria-label="Support on Ko-fi toward the 500-hour goal (opens in a new tab)">Support on Ko-fi <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
   <section class="ledger" aria-labelledby="royalty-title">
     <div class="container">
-      <p class="kicker">KDP report <time datetime="2026-11-30">Nov 30, 2026</time></p>
-      <h2 id="royalty-title">What the workbooks have earned</h2>
-      <dl class="figures">
-        <div>
-          <dt>Estimated royalties in USD</dt>
-          <dd>$2,009.74<span>Running total for aviation books. I track €71.47 and A$9.49 separately.</span></dd>
+      <p class="kicker">KDP sales <time datetime="2026-12-22">Dec 22, 2026</time></p>
+      <h2 id="royalty-title">Royalties from my 13&nbsp;books</h2>
+      <div class="sales">
+        <table aria-labelledby="royalty-title" aria-describedby="kdp-note">
+          <thead>
+            <tr><th scope="col">Period</th><th scope="col">Copies sold</th><th scope="col">Estimated royalties</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">December to date</th><td>20</td><td>$171.39</td></tr>
+            <tr><th scope="row">2026 to date</th><td>254</td><td>$2,286.91</td></tr>
+            <tr class="lifetime"><th scope="row">Lifetime</th><td>272</td><td>$2,315.47</td></tr>
+          </tbody>
+        </table>
+        <div class="equivalent">
+          <p class="hours-label">At $200 per flight hour</p>
+          <p class="quantity">11.6 <span>hours</span></p>
+          <p>Before expenses, my estimated lifetime royalties could cover 10.8% of the $21,380 I’d need to reach 500 hours. I add hours to my logbook only after I fly.</p>
         </div>
-        <div>
-          <dt>Aviation copies</dt>
-          <dd>227<span>Of 236 copies across all titles. November added 20 aviation books and $183.50 in royalties.</span></dd>
-        </div>
-        <div>
-          <dt>Share of estimated cost</dt>
-          <dd>9.4%<span>Estimated U.S. dollar royalties divided by the $21,380 cost of the hours I still need.</span></dd>
-        </div>
-      </dl>
-      <p class="fine-print">These are estimates before advertising costs. I haven’t verified settled payouts or how many hours the royalties have paid for. <a href="#november-30-royalty-checkpoint">Read the November breakdown</a></p>
+      </div>
+      <p class="fine-print" id="kdp-note">Amazon KDP estimates in U.S. dollars as of 10:02 a.m. Pacific on December 22. These include Kindle Unlimited reading income. The lifetime total already includes this year and this month. <a href="#december-22-royalty-checkpoint">See the December breakdown</a></p>
       <details>
         <summary>How I calculate the goal</summary>
         <div class="history-grid">
           <div>
             <h3>My next milestone</h3>
-            <p>At 500 hours I’ll review the available flying jobs and their requirements. Each operator sets its own hiring criteria. My longer-term target is 1,500 hours, with 1,106.9 remaining.</p>
+            <p>I picked 500 hours as a point to take another look at the job market. Each operator has its own requirements for total time, aircraft experience and insurance.</p>
           </div>
           <div>
             <h3>Time and cost</h3>
-            <p>My <a href="#december-10-flight-checkpoint">December 10 flight log</a> leaves 106.9 hours to go. Using the historical average of 7.9 hours per month from June 25, that would take about 14 months. My rental estimate assumes $200 USD per hour.</p>
+            <p>I subtract the 393.1 hours in my <a href="#december-10-flight-checkpoint">December 10 flight log</a> from 500. That leaves 106.9 hours. At my estimated rental rate of $200 an hour, that comes to $21,380.</p>
           </div>
           <div>
             <h3>What counts</h3>
-            <p>I add book royalties from each KDP reporting period once. I keep Kindle Unlimited reading income, advertising results and other projects separate. See the <a href="../aviation-workbooks/">aviation workbooks</a>.</p>
-          </div>
-        </div>
-      </details>
-      <details>
-        <summary>Other projects and past experiments</summary>
-        <div class="history-grid">
-          <div>
-            <h3>Weather predictions</h3>
-            <p>The Kalshi weather experiment closed with a loss of $142.16 after excluding sports activity. Automated trading is off and the data collectors are paused. <a href="../blog/kalshi-weather-bot.html">Read the review</a>.</p>
-          </div>
-          <div>
-            <h3>FeedFare</h3>
-            <p>The native app launched October 5, 2026. The <a href="https://apps.apple.com/us/app/feedfare-earn-screen-time/id6758923557">App Store release</a> includes three free sessions and an optional one-time US $4.99 purchase. I exclude app revenue from the workbook total.</p>
-          </div>
-          <div>
-            <h3>OpenClaw</h3>
-            <p>My <a href="/openclaw-playbook/">OpenClaw Playbook</a> remains available as a record of an earlier automation project. It’s separate from the aviation books.</p>
+            <p>I divide estimated royalties from my <a href="../aviation-workbooks/">aviation workbooks</a> and other books by $200. I keep app sales separate. Advertising and other costs reduce what I can put toward flying.</p>
           </div>
         </div>
       </details>
@@ -315,257 +329,64 @@
 
   <section class="updates-section" id="updates" aria-labelledby="updates-title">
     <div class="container">
-      <h2 id="updates-title">Recent receipts</h2>
-      <p class="updates-note">Each date marks a report or export. Earlier snapshots overlap, so I keep them separate.</p>
+      <h2 id="updates-title">Book sales and ad costs</h2>
+      <p class="updates-note">I spent $229.02 on U.S. Amazon ads in October and November. Royalties include books people found on their own, so these figures can’t tell me how much the ads earned.</p>
       <div class="updates-grid">
-        <div class="update-row" id="december-12-ads-checkpoint">
-          <div class="update-date"><time datetime="2026-12-12">Dec 12, 2026</time></div>
-          <p class="update-text"><strong>November advertising results</strong>The November 1–30 U.S. Amazon Ads export shows 157 clicks, $120.30 spent and 15 attributed purchases across 16 campaigns. That total includes the periods reported below. Some of these purchases may also appear in KDP’s sales records, so I keep the two counts separate.</p>
+        <div class="update-row" id="december-22-royalty-checkpoint">
+          <h3 class="update-date"><time datetime="2026-12-22">Dec 1–22, 2026</time></h3>
+          <dl class="month">
+            <div><dt>Copies sold</dt><dd>20</dd></div>
+            <div><dt>Est. royalties</dt><dd>$171.39</dd></div>
+            <div><dt>U.S. ads</dt><dd>$133.29</dd></div>
+          </dl>
+          <p class="update-text">KDP processed 15 Private Pilot paperbacks, two Instrument paperbacks, one Instrument Kindle edition and one paperback each of Commercial and Multi-Engine. The estimate includes $1.01 for 177 Kindle Unlimited pages read. December 22 is a partial day. I checked KDP at 10:02 a.m. Pacific and exported the U.S. Amazon Ads report at 10:13 a.m. Pacific.</p>
         </div>
-        <div class="update-row" id="december-10-flight-checkpoint">
-          <div class="update-date"><time datetime="2026-12-10">Dec 10, 2026</time></div>
-          <div class="update-text"><strong>My ForeFlight report still shows 393.1 hours.</strong> That matches the October 2 report and puts me 78.6% of the way to 500 hours. At an estimated $200 per hour, the remaining 106.9 hours would cost $21,380.</div>
+        <div class="update-row" id="december-18-royalty-checkpoint">
+          <h3 class="update-date"><time datetime="2026-12-18">Dec 1–18, 2026</time></h3>
+          <dl class="month">
+            <div><dt>Copies sold</dt><dd>14</dd></div>
+            <div><dt>Est. royalties</dt><dd>$114.38</dd></div>
+            <div><dt>U.S. ads</dt><dd>$106.58</dd></div>
+          </dl>
+          <p class="update-text">By 7 a.m. Pacific on December 18, KDP had processed 12 Private Pilot paperbacks and two Instrument books. This ad figure excludes The Missing Logbook campaigns.</p>
         </div>
         <div class="update-row" id="november-30-royalty-checkpoint">
-          <div class="update-date"><time datetime="2026-11-30">Nov 30, 2026</time></div>
-          <div class="update-text"><strong>November KDP snapshot shows 20 processed paid aviation copies and $183.50 USD in estimated book royalties.</strong> The 10:01 p.m. Pacific export records 10 Private Pilot paperbacks ($79.20), 8 Instrument paperbacks ($90.40), and 2 Commercial Pilot Kindle copies ($13.90). All paid copies were sold in the U.S. Seventeen were ordered in November and three in October, with all 20 processed in November.</div>
-          <div class="update-meta"><span>236 tracked copies</span><span>227 aviation copies</span><span>$2,009.74 aviation USD</span><span>284 November Kindle Unlimited pages</span></div>
-          <p class="update-text">Adding November’s processed copies and book royalties once to the previous checkpoint brings tracked aviation royalties to $2,009.74 USD, with €71.47 EUR and A$9.49 AUD tracked separately. KDP’s November estimate including reading income was $185.12. The running total uses $183.50 in book royalties to match the previous checkpoint’s method. Settled payouts remain unverified.</p>
-          <p class="update-text"><strong>Amazon Ads, Nov 1–29.</strong> Private Pilot Auto spent $70.00 and recorded seven attributed purchases, all from loose match. Nov 30 was the first full day under the new bids and budget.</p>
-          <p class="update-text"><strong>Amazon Ads, Nov 1–24.</strong> This earlier U.S. campaign export showed 113 clicks, $86.94 in spend and nine attributed orders. It overlaps the Private Pilot Auto report and covers a different date range. Ad-attributed purchases are reported separately from KDP’s processed copies.</p>
+          <h3 class="update-date"><time datetime="2026-11">November 2026</time></h3>
+          <dl class="month" id="december-12-ads-checkpoint">
+            <div><dt>Copies sold</dt><dd>20</dd></div>
+            <div><dt>Est. royalties</dt><dd>$185.12</dd></div>
+            <div><dt>U.S. ads</dt><dd>$120.30</dd></div>
+          </dl>
+          <details>
+            <summary>What’s included</summary>
+            <p class="update-text">My November 30 report showed 10 Private Pilot, eight Instrument and two Commercial Pilot copies. Book sales earned an estimated $183.50. Kindle Unlimited brought the estimate to $185.12.</p>
+            <p class="update-text">Until November 30 I also tracked my aviation books separately. Their U.S. dollar royalties from book sales totaled $2,009.74 through that date. Those sales are already in the lifetime total above.</p>
+          </details>
         </div>
         <div class="update-row" id="november-1-royalty-checkpoint">
-          <div class="update-date">Nov 1, 2026</div>
-          <div class="update-text"><strong>October 2026: 26 net paid aviation units and $232.01 USD in book-sales royalties.</strong> The prior-month royalty workbook and Orders export agree: 24 paperbacks and 2 eBooks, with 0 refunds. PPL contributed 15 units, Instrument 8, and Commercial 3. Paid royalty rows run October 1–27; 391 normalized pages were read through October 28, with 0 pages listened. Kindle Unlimited earnings are N/A in the royalty workbook and are not estimated here.</div>
-          <div class="update-meta"><span>216 tracked books</span><span>207 aviation units</span><span>$1,826.24 aviation USD</span><span>391 October pages read</span></div>
-          <p class="update-text">The September 29 checkpoint (190 full-catalog books, 181 aviation units and $1,594.23 aviation USD) plus October once yields these tracked totals. The October 26 snapshot is replaced, not added again. €71.47 EUR and A$9.49 AUD remain separate and unchanged. This is carried-forward tracking, not a fresh full-history export, settled deposits or profit after costs.</p>
-          <p class="update-text">Four paperback units ordered in September generated $38.36 USD in October processed royalties. They remain in the October total: order dates and royalty-processing dates are different clocks. Print orders are processed after shipping; these October-processed rows are not subtracted or counted as new September royalties.</p>
-          <p class="update-text">Separate Amazon Ads campaign export, with October 1–31 reporting dates confirmed by the account owner (not encoded in the CSV): $108.72 spend, 11 attributed purchases and $230.06 attributed retail sales, or 47.26% retail ACOS. Ads purchases are not additional KDP units; retail sales are not royalties or profit. Campaign totals alone do not establish title-level royalty attribution or profitable scaling.</p>
-        </div>
-        <div class="update-row" id="october-26-royalty-checkpoint">
-          <div class="update-date">Oct 26, 2026</div>
-          <div class="update-text"><strong>October KDP snapshot: 22 net paid paperbacks and $195.50 USD in estimated royalties, all from aviation workbooks.</strong> The mix is PPL 15, Instrument 5, and Commercial 2, with 0 refunds. Paid royalty rows run October 1–25. The export also reports 376 normalized pages read through October 21 and 0 pages listened; no page-read revenue is estimated here. Compared with the October 12 audit, that is 10 additional processed units and $81.32 USD; overlapping paid records match. Earlier October snapshots are not added again.</div>
-          <div class="update-meta"><span>212 tracked books</span><span>203 aviation units</span><span>$1,789.73 aviation USD</span><span>376 October pages read</span></div>
-          <p class="update-text">The existing September 29 checkpoint plus October once produces these tracked totals; €71.47 EUR and A$9.49 AUD remain separate and unchanged. The earlier audit export has the same September totals and no September 30 paid records. This is not a fresh full-range export, a final October close, settled cash, or profit after advertising and other costs.</p>
-          <p class="update-text">Separate Amazon Ads export, with the reporting dates confirmed as October 1–26: $94.86 spend, 10 attributed purchases and $205.07 attributed retail sales (46.26% retail ACOS). October 26 is partial and recent click attribution is immature. Ads purchases are not added to KDP units; retail sales are not royalties. Campaign totals cannot isolate the October 22 exclusions or establish their profit impact. <strong>HOLD SCALE:</strong> the review plan keeps bids and budgets unchanged while the scheduled reviews gather mature evidence.</p>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Oct 2, 2026</div>
-          <div class="update-text"><strong>ForeFlight experience report checkpoint.</strong> The report records 393.1 total hours, 274.6 PIC, and 122.5 cross-country. ASEL is 363.0 hours / 271.8 PIC; AMEL is 30.1 / 2.8 PIC. Night remains 37.8, actual instrument 5.4, and simulated instrument 99.4 hours. Aircraft characteristics: 71.1 complex, 46.7 high-performance, 68.7 retractable, and 86.8 TAA hours. C172 remains 311.7 hours / 221.6 PIC across 167 flights. The report totals 212 flights and 611 landings.</div>
-          <div class="update-meta"><span>393.1 TT</span><span>274.6 PIC</span><span>122.5 XC</span><span>78.6% to 500</span></div>
-          <p class="update-text">At this checkpoint, 400 TT is 6.9 hours away and the 500-hour planning gap is 106.9 hours. At an assumed $200 USD/hour, that is $21,380. The unchanged $1,594.23 USD in estimated aviation royalties through September 29 equals 7.5% of that planning cost, not settled cash or hours purchased. This report does not establish a route, flight date, or current medical or operational eligibility.</p>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Sep 29, 2026</div>
-          <div class="update-text"><strong>September 1–29 snapshot: 33 full-catalog paperbacks, including 32 aviation paperbacks.</strong> Estimated royalties are $314.83 USD full catalog / $311.91 USD aviation, with 0 refunds and 523 KENP. The August month-end baseline plus September once yields 190 full-catalog books since January / 181 aviation units since March, with $1,594.23 USD plus €71.47 EUR and A$9.49 in estimated aviation royalties. This is reconciled tracking, not a fresh full-range export, settled cash, profit, or a verified final September close. The October 1 Orders upload confirms this same business snapshot, not additional sales.</div>
-          <div class="update-meta"><span>190 tracked books</span><span>181 aviation units</span><span>$1,594.23 aviation USD</span><span>523 September KENP</span></div>
-          <p class="update-text">Print orders are processed after shipping. This export has no processed Walk Through the Gospels sale, which does not establish zero orders placed. Amazon Ads attribution is separate; no ad-profit or budget-lift claim is made. <strong>HOLD SCALE:</strong> this KDP snapshot does not clear the advertising proof gate.</p>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Sep 22, 2026</div>
-          <div class="update-text"><strong>September 1–22: 23 full-catalog paperbacks, including 22 aviation paperbacks.</strong> Dashboard-estimated royalties are $223.25 USD full catalog / $220.33 USD aviation, with 0 refunds and 394 KENP. The verified August month-end baseline (157 full-catalog books / 149 aviation units) plus this non-overlapping September window yields 180 full-catalog books / 171 aviation units; estimated aviation royalties reach $1,502.65 USD plus €71.47 EUR and A$9.49. Earlier month-to-date snapshots are not added again. These are not settled deposits.</div>
-          <div class="update-meta"><span>180 tracked books</span><span>171 aviation units</span><span>$1,502.65 aviation USD</span><span>394 September KENP</span></div>
-          <p class="update-text">Separate Amazon Ads campaign CSV supplied September 22: $25.96 spend, 7 attributed purchases, $149.93 attributed retail sales, and 17.31% retail ACOS. The CSV has campaign start dates but no reporting-window fields, so it does not independently verify a September 1–22 Ads window. Retail sales are not royalties, and attributed purchases are not added to KDP units. <strong>HOLD SCALE:</strong> campaign totals alone do not establish same-window query/target/placement evidence or royalty profit.</p>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Sep 1, 2026</div>
-          <div class="update-text"><strong>August closed at 157 full-catalog books and 149 aviation units.</strong> The month-end dashboard snapshot shows 28 paid units across the full catalog, including 27 aviation-workbook units, with 0 refunds and 1,187 KENP. Reconciled aviation tracking reaches $1,282.32 USD plus €71.47 EUR and A$9.49 in dashboard-estimated royalties, not settled payouts. Amazon Ads remains HOLD because this dashboard does not prove attribution.</div>
-          <div class="update-meta"><span>157 tracked books</span><span>149 aviation units</span><span>$1,282.32 tracked</span><span>1,187 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Aug 24, 2026</div>
-          <div class="update-text"><strong>KDP reached the 150-book full-catalog proof gate.</strong> The August 24 dashboard snapshot shows 21 paid units across the full catalog, including 20 aviation-workbook units, with 0 refunds and 883 KENP. Reconciled tracking reaches 150 full-catalog books and 142 aviation units / $1,208.34 USD plus €71.47 EUR and A$9.49 in dashboard-estimated aviation royalties, not settled payouts. The 150th full-catalog unit is non-aviation. Amazon Ads remains HOLD because this dashboard does not prove attribution.</div>
-          <div class="update-meta"><span>150 tracked books</span><span>142 aviation units</span><span>$1,208.34 tracked</span><span>883 KENP</span></div>
+          <h3 class="update-date"><time datetime="2026-10">October 2026</time></h3>
+          <dl class="month">
+            <div><dt>Copies sold</dt><dd>26</dd></div>
+            <div><dt>Est. royalties</dt><dd>$234.16</dd></div>
+            <div><dt>U.S. ads</dt><dd>$108.72</dd></div>
+          </dl>
+          <p class="update-text" id="october-26-royalty-checkpoint">My October 31 estimate included $232.01 from book sales plus Kindle Unlimited income.</p>
         </div>
       </div>
-      <details class="updates-archive"><summary>Older flight and royalty receipts — Aug 11 back to Apr 23, 2026</summary><div class="updates-grid">
-        <div class="update-row">
-          <div class="update-date">Aug 11, 2026</div>
-          <div class="update-text"><strong>August KDP proof advanced again.</strong> August month-to-date shows 14 paid aviation-workbook units processed through Aug 10, $115.90 USD plus €15.35 EUR in estimated royalties, 398 KENP through Aug 11, and 0 refunds. Reconciled tracking reaches 143 full-catalog books and 136 aviation units / $1,163.13 USD plus €62.18 EUR and A$9.49 in dashboard-estimated royalties, not settled payouts. Amazon Ads remains HOLD SCALE because this dashboard does not prove attribution.</div>
-          <div class="update-meta"><span>143 tracked books</span><span>14 August units</span><span>$1,163.13 tracked</span><span>398 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Aug 6, 2026</div>
-          <div class="update-text"><strong>August KDP proof advanced.</strong> August month-to-date shows 6 paid aviation-workbook units processed through Aug 5, $49.66 USD plus €8.88 EUR in estimated royalties, 112 KENP through Aug 6, and 0 refunds. Reconciled tracking reaches 135 full-catalog books and 128 aviation units / $1,096.89 USD plus €55.71 EUR and A$9.49 in dashboard-estimated royalties, not settled payouts. Amazon Ads remains HOLD SCALE because this dashboard does not prove attribution.</div>
-          <div class="update-meta"><span>135 tracked books</span><span>6 August units</span><span>$1,096.89 tracked</span><span>112 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Aug 1, 2026</div>
-          <div class="update-text"><strong>Final July KDP proof reconciled.</strong> July closed at 24 paid aviation-workbook units, $192.85 USD plus €21.54 EUR and A$9.49, 438 KENP, and 0 refunds. Reconciled tracking reaches 129 full-catalog books and 122 aviation units / $1,047.23 USD plus €46.83 EUR and A$9.49. Amazon Ads remains HOLD SCALE pending exact-window campaign, search-term, targeting, and placement proof.</div>
-          <div class="update-meta"><span>129 tracked books</span><span>24 July units</span><span>$1,047.23 tracked</span><span>438 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jul 27, 2026</div>
-          <div class="update-text"><strong>Tracked aviation royalties crossed $1,000 USD.</strong> The July 1-26 dashboard shows 17 paid aviation-workbook units, $146.61 USD plus €12.13 EUR, 411 KENP through Jul 24, and 0 refunds. Reconciled tracking reaches 122 full-catalog books and 115 aviation units / $1,000.99 USD plus €37.42 EUR. The newest sale postdates the latest Ads window, so Amazon Ads remains HOLD SCALE.</div>
-          <div class="update-meta"><span>122 tracked books</span><span>17 July units</span><span>$1,000.99 tracked</span><span>411 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jul 18, 2026</div>
-          <div class="update-text"><strong>July KDP proof advanced without changing the Ads gate.</strong> July 1-18 shows 9 paid aviation-workbook units, $68.71 USD plus €12.13 EUR, 123 KENP, and 0 refunds. Three newly processed paperbacks move the reconciled tracked catalog total from 111 to 114 books; March-July aviation tracking reaches 107 units and $923.09 USD plus €37.42 EUR. Amazon Ads remains HOLD SCALE because the July 1-16 Ads exports still show 5 clicks, $2.05 spend, and 0 attributed orders.</div>
-          <div class="update-meta"><span>114 tracked books</span><span>9 July units</span><span>$68.71 + €12.13</span><span>123 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jul 12, 2026</div>
-          <div class="update-text"><strong>ForeFlight experience report updated.</strong> Total time reached 391.3 hours, with 272.8 PIC and 120.7 cross-country. The gap to the 500-hour planning threshold is 108.7 hours; 400 TT is 8.7 hours away.</div>
-          <div class="update-meta"><span>391.3 TT</span><span>272.8 PIC</span><span>78.3%</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jul 11, 2026</div>
-          <div class="update-text"><strong>July KDP snapshot and total book count reconciled.</strong> July 1-9 shows 6 paid aviation-workbook units, $49.53 USD plus €5.66 EUR, 76 KENP, and 0 refunds. The Jan-July KDP Orders Processed export totals 111 books sold; March-July aviation tracking remains 104 units and $903.91 USD plus €30.95 EUR. Ad scale still waits for same-window Amazon Ads proof.</div>
-          <div class="update-meta"><span>111 books</span><span>6 July units</span><span>$49.53 USD</span><span>76 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jul 1, 2026</div>
-          <div class="update-text"><strong>June KDP final exports reconciled.</strong> The aviation workbook lane reached 98 March-June units and $854.38 USD plus €25.29 EUR. June final aviation totals are 36 units, $327.51 USD, €15.88 EUR, and 682 KENP; ad scale still waits for same-window Amazon Ads proof.</div>
-          <div class="update-meta"><span>98 units</span><span>$854.38 USD</span><span>€25.29 EUR</span><span>682 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jun 25, 2026</div>
-          <div class="update-text"><strong>ForeFlight experience report updated.</strong> Total time reached 389.4 hours, with 270.9 PIC and 118.8 cross-country. The gap to the 500-hour planning threshold was 110.6 hours.</div>
-          <div class="update-meta"><span>389.4 TT</span><span>270.9 PIC</span><span>77.9%</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jun 24, 2026</div>
-          <div class="update-text"><strong>June KDP proof updated from the latest dashboard.</strong> The aviation workbook lane reached 90 March-June units and $775.14 USD plus €25.29 EUR, with 637 KENP and zero refunds in the June dashboard export.</div>
-          <div class="update-meta"><span>90 units</span><span>$775.14 USD</span><span>€25.29 EUR</span><span>637 KENP</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jun 21, 2026</div>
-          <div class="update-text"><strong>June KDP dashboard moved again.</strong> The aviation workbook lane reached 88 March-June units and $755.96 USD plus €25.29 EUR, with 584 KENP and zero refunds in the June dashboard export.</div>
-          <div class="update-meta"><span>88 units</span><span>$755.96 USD</span><span>€25.29 EUR</span><span>0 refunds</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jun 10, 2026</div>
-          <div class="update-text"><strong>June KDP dashboard export reconciled.</strong> The aviation workbook lane reached 75 March-June units and $641.81 USD, with PPL and Instrument tied on June units and Multi-Engine adding fresh eBook proof.</div>
-          <div class="update-meta"><span>75 units</span><span>$641.81 USD</span><span>0 refunds</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Jun 3, 2026</div>
-          <div class="update-text"><strong>ForeFlight experience report updated.</strong> Total time reached 384.5 hours, with 266.0 PIC and 113.9 cross-country. The gap to the 500-hour planning threshold was 115.5 hours.</div>
-          <div class="update-meta"><span>384.5 TT</span><span>266.0 PIC</span><span>76.9%</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 22, 2026</div>
-          <div class="update-text"><strong>Flight log updated from KMCE→KCIC and back.</strong> At that checkpoint, total time reached 381.2 hours and the 500-hour gap dropped to 118.8 hours.</div>
-          <div class="update-meta"><span>381.2 TT</span><span>262.7 PIC</span><span>76.2%</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 31, 2026</div>
-          <div class="update-text"><strong>May KDP dashboard reconciled.</strong> The aviation workbook lane reached 62 March-May units and $526.87 USD, with PPL still leading and Multi-Engine adding a second paperback unit.</div>
-          <div class="update-meta"><span>62 units</span><span>$526.87 USD</span><span>0 refunds</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 17, 2026</div>
-          <div class="update-text"><strong>KDP export reconciled through May 16.</strong> 51 processed workbook units booked, with PPL still leading and Multi-Engine now showing its first processed unit.</div>
-          <div class="update-meta"><span>$424.15 USD</span><span>€9.41 EUR</span><span>51 units</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 16, 2026</div>
-          <div class="update-text"><strong>Flight log updated.</strong> The 500-hour gap is down to 124.8 hours, with commander time now at 23.1 hours.</div>
-          <div class="update-meta"><span>375.2 TT</span><span>256.7 PIC</span><span>75.0%</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 13, 2026</div>
-          <div class="update-text"><strong>May KDP kept moving.</strong> March-May tracking reached 47 workbook sales. Actual buyer intent, not spreadsheet incense.</div>
-          <div class="update-meta"><span>47 sales</span><span>$392.63 USD</span><span>€9.41 EUR</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 10, 2026</div>
-          <div class="update-text"><strong>Flight log crossed 373 hours.</strong> Next clean gate became 400 TT, then the larger push to 500.</div>
-          <div class="update-meta"><span>373.2 TT</span><span>254.7 PIC</span><span>126.8 hrs left</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 8, 2026</div>
-          <div class="update-text"><strong>KDP joined the verified tracker.</strong> The workbook lane became a real proof line, with PPL leading and Instrument second.</div>
-          <div class="update-meta"><span>37 units</span><span>$299.58 USD</span><span>€9.41 EUR</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">May 2, 2026</div>
-          <div class="update-text"><strong>March-April exports reconciled.</strong> Aviation workbooks moved from idea to verified sales evidence.</div>
-          <div class="update-meta"><span>31 units</span><span>$256.00 USD</span><span>PPL leads</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Apr 29, 2026</div>
-          <div class="update-text"><strong>April KDP hit real traction.</strong> PPL carried volume while Instrument added higher-dollar units.</div>
-          <div class="update-meta"><span>24 sales</span><span>$198.34 USD</span><span>€9.41 EUR</span></div>
-        </div>
-        <div class="update-row">
-          <div class="update-date">Apr 23, 2026</div>
-          <div class="update-text"><strong>Logged 1.5 flight hours.</strong> The public 500-hour plan updated with the latest gap math.</div>
-          <div class="update-meta"><span>371.0 TT</span><span>129.0 hrs left</span><span><a href="../blog/from-369-5-to-500-hours.html">500 plan →</a></span></div>
-        </div>
-      </div>
+      <p class="updates-note">I count copies when Amazon processes the sale, sometimes days after the order. These are dated estimates before expenses. Amazon can revise them.</p>
 
-      </details>
+      <h2 id="december-10-flight-checkpoint">My flight log</h2>
+      <p class="updates-note">My October 2 and December 10 ForeFlight reports both show 393.1 hours. That leaves 106.9 hours to fly.</p>
       <details class="updates-archive">
-        <summary>Earlier experiment and launch checkpoints</summary>
-        <div class="updates-grid">
-          <div class="update-row">
-            <div class="update-date">Apr 25, 2026</div>
-            <div class="update-text"><strong>OpenClaw Playbook shipped.</strong> Product lane went live on Gumroad while Kalshi stayed paused.</div>
-            <div class="update-meta"><span>shipped</span><span>bot paused</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 21, 2026</div>
-            <div class="update-text"><strong>April KDP reached 18 paperback sales.</strong> PPL led, IR followed, and Multi-Engine joined the catalog.</div>
-            <div class="update-meta"><span>18 sales</span><span>$140.80 USD</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 17, 2026</div>
-            <div class="update-text"><strong>Multi-Engine workbook went live.</strong> The aviation catalog now covered private, instrument, commercial, and multi-engine prep.</div>
-            <div class="update-meta"><span>catalog complete</span><span>$125.04 USD</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 13, 2026</div>
-            <div class="update-text"><strong>KDP reached 17 paid units.</strong> April alone was up to 9 paperback sales, with PPL clearly leading.</div>
-            <div class="update-meta"><span>17 units</span><span>$139.88 est.</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 10, 2026</div>
-            <div class="update-text"><strong>Weather bot results corrected.</strong> Sports activity was separated from weather-only results; Kalshi stayed paused.</div>
-            <div class="update-meta"><span>-$142.16 weather</span><span>redesign</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 6, 2026</div>
-            <div class="update-text"><strong>Commercial workbook went live.</strong> The aviation catalog expanded to PPL, IR, and Commercial.</div>
-            <div class="update-meta"><span>Amazon live</span><span>catalog grows</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 3, 2026</div>
-            <div class="update-text"><strong>FeedFare and KDP both improved.</strong> App progress continued while workbook sales validated the lane.</div>
-            <div class="update-meta"><span>app</span><span>KDP</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Apr 2, 2026</div>
-            <div class="update-text"><strong>FeedFare build 26 upload recorded.</strong> The local receipt records a successful upload on Apr 2; the public listing reports version 2026.4.1 released that day. Selected public build and onboarding, quiz, and paywall behavior remain unverified.</div>
-            <div class="update-meta"><span>upload receipt</span><span>release selection unverified</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Mar 31, 2026</div>
-            <div class="update-text"><strong>KDP became the cleanest proof line.</strong> The first Instrument ebook royalty hit while paperback sales kept proving demand.</div>
-            <div class="update-meta"><span>first IR ebook</span><span>paperback proof</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Mar 28, 2026</div>
-            <div class="update-text"><strong>Kalshi went live, then got humbled.</strong> The post-mortem showed the weather strategy was not capital-ready.</div>
-            <div class="update-meta"><span>live test</span><span>paused</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Mar 2, 2026</div>
-            <div class="update-text"><strong>FeedFare went live.</strong> First public iOS app shipped with free and premium tiers.</div>
-            <div class="update-meta"><span><a href="../feedfare/">FeedFare →</a></span><span><a href="https://apps.apple.com/us/app/feedfare/id6758923557">App Store →</a></span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Feb 26, 2026</div>
-            <div class="update-text"><strong>First KDP sale landed.</strong> The PPL Workbook generated its first paperback royalty.</div>
-            <div class="update-meta"><span>first sale</span><span>stranger money</span></div>
-          </div>
-          <div class="update-row">
-            <div class="update-date">Feb 23, 2026</div>
-            <div class="update-text"><strong>Flight Funded launched.</strong> Track the hours, track the revenue, and see whether the stack funds more flying.</div>
-            <div class="update-meta"><span>public experiment</span></div>
-          </div>
-        </div>
+        <summary>Earlier flights and book sales in 2026</summary>
+        <ul class="history">
+          <li><time datetime="2026-09-29">September 1–29</time> · 33 books sold across all titles, with estimated royalties of $314.83.</li>
+          <li><time datetime="2026-08">August</time> · 28 books sold, including 27 aviation workbooks.</li>
+          <li><time datetime="2026-07">July</time> · 24 aviation workbooks sold. Estimated royalties were US $192.85, €21.54 and A$9.49. I had logged 391.3 hours by July 12.</li>
+          <li><time datetime="2026-06">June</time> · 36 aviation workbooks sold. Estimated royalties were US $327.51 and €15.88. I had logged 389.4 hours by June 25.</li>
+          <li><time datetime="2026-05-22">May 22</time> · My round trip to Chico brought me to 381.2 hours.</li>
+          <li><time datetime="2026-04-23">April 23</time> · I flew 1.5 hours, bringing me to 371.0. <a href="../blog/from-369-5-to-500-hours.html">Read my plan for reaching 500 hours</a>.</li>
+        </ul>
       </details>
     </div>
   </section>

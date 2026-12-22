@@ -1,6 +1,7 @@
 /* Apps & Books and the Vitals detail page share the same reading width. */
 :root {
   color-scheme: dark;
+  background-color: var(--catalog-bg);
   --catalog-bg: #0d1b26;
   --catalog-paper: #fff9ec;
   --catalog-text: #dae0df;
@@ -65,7 +66,45 @@ a:hover { text-decoration-thickness: 2px; }
   margin: 13px 0 30px;
 }
 .catalog-hero h1 em { color: var(--catalog-gold); }
+.catalog-hero:has(.catalog-jump) h1 { margin: 0 0 .4rem; }
+.catalog-mission { margin: 0 0 1.5rem; line-height: 1.5; text-wrap: balance; color: #dae0df; }
+.catalog-mission a { white-space: nowrap; color: var(--catalog-link); text-underline-offset: .22em; }
 .catalog-intro { max-width: 44ch; margin: 1rem 0 0; font-size: clamp(1.02rem, 1.7vw, 1.2rem); }
+.catalog-hero:has(.catalog-jump) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.catalog-hero .catalog-index { grid-column: 1 / -1; }
+.catalog-jump:not([hidden]) {
+  display: flex;
+  gap: .5rem;
+  width: min(25rem, 42vw);
+  margin-bottom: 1rem;
+}
+.catalog-jump :is(select,button) {
+  font: inherit;
+  min-height: 44px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.catalog-jump select {
+  flex: 1;
+  min-width: 0;
+  background: var(--catalog-bg);
+  color: var(--catalog-paper);
+  border: 1px solid #97a3a9;
+  padding-inline: .65rem;
+  text-overflow: ellipsis;
+}
+.catalog-jump button {
+  border: 1px solid transparent;
+  padding-inline: 1rem;
+  background: var(--catalog-link);
+  color: var(--catalog-bg);
+  font-weight: 600;
+}
+.catalog-jump button:hover { background: var(--catalog-paper); }
 .catalog-index {
   display: flex;
   flex-wrap: wrap;
@@ -131,7 +170,7 @@ a:hover { text-decoration-thickness: 2px; }
   height: 55px;
   border-radius: 13px;
 }
-#vitals .app-mark { transform: scale(1.2); } /* macOS icons include an inset. */
+:is(#vitals, #stagerail) .app-mark { transform: scale(1.2); } /* macOS icons include an inset. */
 .app-card h3, .app-card .app-tagline { padding-left: 71px; }
 .app-card p, .book-card p, .resource-grid p { margin: .6rem 0 0; }
 .app-card .app-tagline {
@@ -142,6 +181,19 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .format-label { color: var(--catalog-muted); font-size: .82rem; }
 .app-card .format-label { margin-top: auto; padding-top: .75rem; }
+.app-card .preview-status {
+  color: var(--catalog-muted); margin: 14px 0 0; min-height: 44px;
+  display: flex; align-items: center; gap: .55rem; font-size: .9rem;
+}
+.preview-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #946736; }
+.book-card[id] { scroll-margin-top: 5.5rem; }
+/* The selected card uses a gold rule. Keep focus outlines on its links and in forced colors. */
+:is(.book-card, .app-card):target:focus-visible { outline-color: transparent; }
+:is(.book-card, .app-card):target {
+  border-top-color: var(--catalog-gold);
+  box-shadow: 0 -2px var(--catalog-gold);
+  background: linear-gradient(180deg, #d2a0591c, transparent 38%);
+}
 .catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: 14px; }
 .catalog-actions a, .catalog-link, .catalog-footer a {
   display: inline-flex;
@@ -212,8 +264,14 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 1110px) {
   .app-grid, .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 }
+/* Reserve the mobile control's row while the deferred script reads the titles. */
+@media (scripting: enabled) and (max-width: 740px) {
+  .catalog-hero:has(.catalog-jump[hidden]) > div:first-child { padding-bottom: calc(44px + .75rem); }
+}
 @media (max-width: 740px) {
+  .catalog-hero:has(.catalog-jump) { display: block; }
   .catalog-hero { padding-block: 27px 6px; }
+  .catalog-jump:not([hidden]) { width: 100%; margin-bottom: .75rem; }
   .catalog-hero .catalog-kicker { font-size: .625rem; gap: 12px; }
   .catalog-hero .catalog-kicker::before { width: 24px; }
   .catalog-hero h1 { font-size: 2.875rem; margin: 10px 0 19px; }
@@ -243,12 +301,15 @@ a:hover { text-decoration-thickness: 2px; }
   #apps .section-heading p { display: none; }
   .catalog-index { padding-block: 0; }
   #apps { padding-top: 14px; }
-  #apps .section-heading { margin-bottom: 10px; }
+  #apps .section-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app-grid .app-card:first-child { border: 0; padding-top: 0; }
+  .app-grid .app-card:first-child .app-mark { top: 1px; }
   .app-card { padding-top: 13px; }
   .app-mark { top: 14px; }
   .app-card .format-label { padding-top: 6px; }
   .app-card .catalog-actions { margin-top: 9px; }
 }
 @media (forced-colors: active) {
+  :is(.book-card, .app-card):target:focus-visible { outline-color: Highlight; }
   .catalog-actions .catalog-primary { border: 1px solid ButtonText; }
 }

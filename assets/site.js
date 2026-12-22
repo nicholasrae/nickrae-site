@@ -877,6 +877,19 @@
     inspect();
   }
 
+  // Keep provider validation intact. Translate only bare network/HTTP errors
+  // that otherwise leave a student staring at “TypeError” with no next step.
+  function signupError(message) {
+    const text = message.trim();
+    if (/^(?:TypeError:\s*)?(?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?|Network request failed)$/i.test(text)) {
+      return 'Kit didn’t confirm your request. Check your connection and try again.';
+    }
+    if (/^(?:Unprocessable Entity|Unprocessable Content|Bad Request)$/i.test(text)) {
+      return 'Kit couldn’t accept this request. Check your email address and try again.';
+    }
+    return message;
+  }
+
   function enhancePplSignup() {
     const uid = '899d974875';
     document.querySelectorAll('.ppl-signup').forEach((signup, index) => {
@@ -907,6 +920,10 @@
           else alert.setAttribute('role', 'alert');
           alert.setAttribute('aria-live', 'assertive');
           alert.setAttribute('aria-atomic', 'true');
+          for (const item of alert.querySelectorAll('li')) {
+            const friendly = signupError(item.textContent);
+            if (friendly !== item.textContent) item.textContent = friendly;
+          }
         });
         signup.querySelectorAll('.formkit-alert-success').forEach((status) => {
           status.setAttribute('role', 'status');

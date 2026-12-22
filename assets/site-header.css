@@ -1,23 +1,30 @@
 /* The core masthead is shared across the portfolio. Product microsites keep their own navigation. */
+@font-face {
+  font-family: Newsreader;
+  font-style: normal;
+  font-weight: 400;
+  src: url("fonts/newsreader-normal.woff2") format("woff2");
+  font-display: swap;
+}
 :root {
   --nr-ink: #0d1b26;
   --nr-paper: #f7f4ec;
   --nr-gold: #f0cd95;
-  --nr-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --nr-display: Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --nr-sans: "Helvetica Neue", Arial, sans-serif;
 }
 body > nav.site-header, body > nav.site-header * { box-sizing: border-box; }
 body > nav.site-header {
-  --site-header-inner-height: 75px;
+  --site-header-inner-height: 70px;
   position: sticky;
   inset: 0 auto auto;
   z-index: 100;
   width: 100%;
   margin: 0;
   padding: 0;
-  background: var(--nr-ink);
+  background: #0a1b2a;
   border: 0;
-  border-bottom: 1px solid #c4cccf32;
+  border-bottom: 1px solid #e8eff62b;
   color: #fff9ec;
   font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   backdrop-filter: none;
@@ -28,8 +35,8 @@ body > nav.site-header > .inner {
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  width: min(1160px, 88%);
-  max-width: 1160px;
+  width: min(1192px, 88%);
+  max-width: 1192px;
   min-height: var(--site-header-inner-height);
   height: auto;
   margin: auto;
@@ -41,14 +48,22 @@ body > nav.site-header .logo {
   flex: none;
   align-items: center;
   min-height: 44px;
-  gap: 14px;
+  gap: .7rem;
   color: #fff9ec;
-  font-size: .9375rem;
-  font-weight: 650;
-  letter-spacing: .21em;
+  font: 400 1.875rem/1 var(--nr-display);
+  letter-spacing: -.035em;
   white-space: nowrap;
 }
-body > nav.site-header .wings { width: 44px; height: auto; color: #e9bf84; }
+body > nav.site-header .logo > span { padding-top: .12em; }
+body > nav.site-header .logo > small {
+  font: 400 .88rem/1.25 var(--nr-sans);
+  letter-spacing: 0;
+  color: #d7dbdf;
+  padding-left: 1rem;
+  margin-left: .35rem;
+  border-left: 1px solid #ffffff2b;
+}
+body > nav.site-header .wings { width: 40px; height: auto; color: #e9bf84; }
 body > nav.site-header .nav-links {
   display: flex;
   position: static;
@@ -89,18 +104,34 @@ body > nav.site-header .menu-toggle {
   cursor: pointer;
 }
 body > nav.site-header .mobile-apps, body > nav.site-header .nav-links .nav-close { display: none; }
+@media (max-width: 1120px) {
+  body > nav.site-header .logo {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    gap: 0 .55rem;
+    font-size: 1.55rem;
+  }
+  body > nav.site-header .wings { grid-row: span 2; }
+  body > nav.site-header .logo > small {
+    padding: 0;
+    margin: 0;
+    border: none;
+    font-size: .81rem;
+    line-height: 1.2;
+  }
+}
 @media (max-width: 960px) {
+  body > nav.site-header { --site-header-inner-height: 60px; }
+  body > nav.site-header .logo { font-size: 1.5rem; gap: 0 .5rem; }
+  body > nav.site-header .wings { width: 34px; }
   body > nav.site-header > .inner { width: 94%; }
 }
 @media (max-width: 860px) {
-  body > nav.site-header { --site-header-inner-height: 63px; }
   body > nav.site-header > .inner { width: min(88%, 720px); }
-  body > nav.site-header .logo { gap: 8px; font-size: .8125rem; letter-spacing: .16em; }
-  body > nav.site-header .wings { width: 35px; }
   body > nav.site-header .mobile-apps { display: inline-flex; margin-left: auto; color: #ede7d9; font-size: .8125rem; }
   body > nav.site-header .menu-toggle { margin-right: -10px; }
 }
 @media (max-width: 380px) {
   body > nav.site-header > .inner { width: 94%; gap: .45rem; }
-  body > nav.site-header .logo { letter-spacing: .08em; }
 }

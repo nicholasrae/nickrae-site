@@ -46,6 +46,7 @@ KIT_PAGES = {
     "aviation-workbooks/private-pilot/index.html",
     "blog/checkride-prep-guide.html", "blog/student-pilot-apps-2026.html",
 }
+FLIGHT_STORIES_BETA = "https://testflight.apple.com/join/DvKYjP6M"
 WORKBOOK_IDS = {"ppl", "instrument", "commercial", "multi-engine", "vfr-radio"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 CSS_URL = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.I | re.S)
@@ -59,6 +60,8 @@ class Element:
     line: int
     text: str = ""
     inside_signup: bool = False
+    article_id: str = ""
+    section_id: str = ""
 
 
 class Page(HTMLParser):
@@ -74,6 +77,9 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         signup = any("ppl-signup" in x.attrs.get("class", "").split() for x in self.stack)
         node = Element(tag, attrs, self.getpos()[0], inside_signup=signup)
+        if tag in {"a", "h3", "article", "button", "form"}:
+            node.article_id = next((x.attrs.get("id", "") for x in reversed(self.stack) if x.tag == "article"), "")
+            node.section_id = next((x.attrs.get("id", "") for x in reversed(self.stack) if x.tag == "section"), "")
         self.elements.append(node)
         if tag not in VOID:
             self.stack.append(node)
@@ -355,6 +361,69 @@ class Audit:
             if not page.noindex and page.relative not in REDIRECTS and page.relative not in EXTERNAL_CANONICALS and page.url not in urls:
                 self.error("sitemap.xml", f"indexable page absent: {page.url}")
 
+    def check_home_excerpts(self, home, products):
+        """Each cover works as a direct sample link without the optional reader."""
+        volumes = [x for x in home.tags("li") if "volume" in x.attrs.get("class", "").split()]
+        if len(volumes) != len(products):
+            self.error(home.relative, "expected one reader entry per workbook")
+            return
+        def check_reader(page):
+            scripts = [x.attrs.get("src", "").split("?")[0] for x in page.tags("script")]
+            styles = [x.attrs.get("href", "").split("?")[0] for x in page.tags("link")]
+            if (scripts.count("/assets/workbook-browser.js") != 1
+                    or styles.count("/assets/css/workbook-reader.css") != 1
+                    or sum(x.attrs.get("id") == "reader" for x in page.tags("dialog")) != 1
+                    or sum("data-turn" in x.attrs for x in page.tags("button")) != 1):
+                self.error(page.relative, "missing or duplicate workbook reader assets or controls")
+
+        check_reader(home)
+        # The dialog reuses the no-script shelf destinations for each paperback.
+        # Refuse a missing, duplicated or cross-wired book before a local release.
+        for product in products:
+            links = [a.attrs.get("href") for a in home.anchors
+                     if a.attrs.get("data-placement") == "home-finder-direct"
+                     and a.attrs.get("data-product") == product.get("product")]
+            if links != [f"https://www.amazon.com/dp/{product.get('pb')}"]:
+                self.error(home.relative, f"incorrect shelf paperback for {product.get('slug')}")
+            detail = self.pages.get(self.root / "aviation-workbooks" / product.get("slug", "") / "index.html")
+            if detail:
+                check_reader(detail)
+                covers = [a for a in detail.anchors if "look-inside" in a.attrs.get("class", "").split()]
+                if (len(covers) != 1 or covers[0].attrs.get("href") != "#preview"
+                        or covers[0].attrs.get("data-product") != product.get("product")
+                        or not any(e.attrs.get("id") == "workbook-excerpt" for e in detail.tags("template"))):
+                    self.error(detail.relative, "workbook cover must open its matching excerpt or fall back to #preview")
+            if not detail or not any(a.section_id == "preview" and a.attrs.get("href") == "#formats"
+                                     for a in detail.anchors):
+                self.error(home.relative, f"missing sample to format jump for {product.get('slug')}")
+        for i, (volume, product) in enumerate(zip(volumes, products)):
+            start = home.elements.index(volume)
+            end = home.elements.index(volumes[i + 1]) if i + 1 < len(volumes) else len(home.elements)
+            contents = home.elements[start:end]
+            sample = next((e for e in contents if "peek" in e.attrs.get("class", "").split()), None)
+            title = next((e for e in contents if "book" in e.attrs.get("class", "").split()), None)
+            image = next((e for e in contents if e.tag == "img"), None)
+            quote = next((e for e in contents if e.tag == "blockquote"), None)
+            url = f"/aviation-workbooks/{product.get('slug')}/"
+            if (not sample or sample.attrs.get("href") != url + "#preview"
+                    or sample.attrs.get("data-product") != product.get("product")
+                    or not title or title.attrs.get("href") != url
+                    or not image or image.attrs.get("src") != f"/assets/workbooks/{product.get('cover')}-cover-240.webp"):
+                self.error(home.relative, f"mismatched cover, sample or title for {url}", volume.line)
+            answers = [e for e in contents if e.tag == "details" and e.attrs.get("class") == "sample-answer"]
+            facts = [e for e in contents if e.tag == "p" and e.attrs.get("class") == "print-facts"]
+            if len(answers) != 1 or not any(e.tag == "summary" and "Show answer" in e.text for e in contents):
+                self.error(home.relative, f"missing in-place answer for {url}", volume.line)
+            if len(facts) != 1 or not re.search(r"Paperback · \d+ pages · US \$\d+\.\d\d", facts[0].text):
+                self.error(home.relative, f"missing paperback price or length for {url}", volume.line)
+            page = self.pages.get(self.root / url.strip("/") / "index.html")
+            preview = next((e for e in page.elements if e.attrs.get("id") == "preview"), None) if page else None
+            if (not preview or not quote or not quote.text.strip()
+                    or " ".join(quote.text.split()) not in " ".join(preview.text.split())):
+                self.error(home.relative, f"reader excerpt must match {url}#preview", volume.line)
+            else:
+                self.stats["workbook_excerpts"] += 1
+
     def check_workbooks(self):
         source = "data/workbooks.json"
         try:
@@ -372,11 +441,19 @@ class Audit:
         asins, product_keys = {}, {}
         home = self.pages.get(self.root / "index.html")
         if home:
+            self.check_home_excerpts(home, products)
             shelf = [(a.attrs.get("href"), a.attrs.get("data-product")) for a in home.anchors
                      if "book" in a.attrs.get("class", "").split()]
             expected = [(f"/aviation-workbooks/{p.get('slug')}/", p.get("product")) for p in products]
             if Counter(shelf) != Counter(expected):
                 self.error(home.relative, "homepage shelf must link each registered workbook with its product key")
+        catalog = self.pages.get(self.root / "apps-books/index.html")
+        if catalog:
+            shelf = [(a.article_id, a.attrs.get("href")) for a in catalog.anchors
+                     if a.section_id == "workbooks" and a.article_id]
+            expected = [(p.get("slug"), f"/aviation-workbooks/{p.get('slug')}/") for p in products]
+            if Counter(shelf) != Counter(expected):
+                self.error(catalog.relative, "link each registered workbook to its own page once")
         unavailable_asins = set()
         for product in products:
             for key in ("slug", "product", "name", "pb", "kindle"):
@@ -512,8 +589,12 @@ class Audit:
         links = {a.attrs.get("href") for a in home.anchors}
         # Temporary hold while the paid PPL deck is under review.
         for page in (home, catalog, self.pages.get(self.root / "aviation-workbooks/private-pilot/index.html")):
-            if not page or not any("50-card deck is under review" in n.text for n in page.elements):
-                self.error("PPL deck", "show the temporary review notice at every former sales placement")
+            if not page:
+                self.error("PPL deck", "missing private pilot page")
+                continue
+            notice = any("50-card deck is under review" in n.text for n in page.elements)
+            if (page is home and notice) or (page is not home and not notice):
+                self.error(page.relative, "keep the paid-deck notice on the catalog and PPL page only")
             elif any("/l/ppl-oral-flashcards" in n.attrs.get("href", "") for n in page.anchors):
                 self.error(page.relative, "remove unpublished Gumroad deck links during the review")
             elif not any(n.attrs.get("href") in ("#free-ppl-cards", "/#free-ppl-cards") for n in page.anchors):
@@ -553,26 +634,109 @@ class Audit:
         books = [item for item in entries if item.get("@type") == "Book"]
         app_cards = [n for n in catalog.tags("article") if "app-card" in n.attrs.get("class", "").split()]
         book_cards = [n for n in catalog.tags("article") if "book-card" in n.attrs.get("class", "").split()]
+        if any(not card.attrs.get("id") or card.attrs.get("tabindex") != "-1"
+               for card in app_cards + book_cards):
+            self.error(catalog.relative, "every title needs a stable, focusable jump target")
         if not app_cards or len(app_cards) != len(apps):
             self.error(catalog.relative, "app count differs from the structured catalog")
         if not book_cards or len(book_cards) != len(books):
             self.error(catalog.relative, "book count differs from the structured catalog")
         if len(apps) + len(books) != len(items):
             self.error(catalog.relative, "every catalog entry must be an app or a book")
-        app_index = [link for link in catalog.anchors if link.attrs.get("href") == "#apps"]
-        if len(app_index) != 1 or not re.fullmatch(rf"Apps\s*{len(apps):02d}", app_index[0].text.strip()):
-            self.error(catalog.relative, "Apps jump link must count all mobile and desktop apps")
+        # Keep the homepage, section counts, public links and structured list in sync.
+        for section in ("apps", "workbooks", "word-searches", "resources", "projects"):
+            count = sum(el.section_id == section for el in catalog.tags("article"))
+            jump = [a for a in catalog.anchors if a.attrs.get("href") == "#" + section]
+            if len(jump) != 1 or not count or not jump[0].text.strip().endswith(f"{count:02d}"):
+                self.error(catalog.relative, f"incorrect catalog count for {section}")
+        app_ids = [card.attrs.get("id") for card in app_cards]
+        expected_apps = {"flight-stories", "feedfare", "vitals", "inflection-point", "seed-and-bloom",
+                         "referee-play-clock", "stagerail", "lidlight", "ceilo"}
+        if set(app_ids) != expected_apps or len(app_ids) != len(expected_apps):
+            self.error(catalog.relative, "missing, duplicate or unexpected app in catalog")
+        other_ids = [card.attrs.get("id") for card in book_cards if card.section_id == "word-searches"]
+        expected_other = {"the-missing-logbook-collection", "walk-through-the-gospels", "illuminating-the-word",
+                          "aviation-word-search", "alaska-word-search", "army-word-search", "bugs-word-search",
+                          "openclaw-playbook"}
+        if set(other_ids) != expected_other or len(other_ids) != len(expected_other):
+            self.error(catalog.relative, "keep all seven puzzle books and the field guide in Apps & Books")
+
+        # The homepage highlights three aviation projects. The full catalog lives on Apps & Books.
+        featured = [(a.attrs.get("href"), a.attrs.get("data-product"), a.attrs.get("data-placement"))
+                    for a in home.anchors if a.section_id == "labs"]
+        if featured != [
+            ("/apps-books/#flight-stories", "flight_stories", "home-apps"),
+            ("/the-missing-logbook-collection/", "missing_logbook_collection", "home-puzzles"),
+            ("/apps-books/#aviation-word-search", "aviation_word_search", "home-puzzles"),
+            ("/apps-books/", None, None),
+        ]:
+            self.error(home.relative, "check the three aviation features, their tracking and the full catalog link")
+        photos = [img.attrs["src"] for img in home.tags("img") if img.attrs.get("src", "").startswith("/assets/home/")]
+        if sorted(photos) != ["/assets/home/nick-in-flight-1120.webp", "/assets/home/nick-pensacola-1440.webp",
+                             "/assets/home/over-water-1200.webp"]:
+            self.error(home.relative, "each personal flight photo must appear once")
+        if [" ".join(n.text.split()) for n in home.tags("h1")] != ["Talk through your checkride."]:
+            self.error(home.relative, "keep a single checkride headline")
+        videos = [a for a in home.anchors if a.attrs.get("href", "").startswith("https://www.youtube.com/shorts/")]
+        if len(videos) != 3 or not all(a.attrs.get("data-placement") == "watch-learn" for a in videos):
+            self.error(home.relative, "keep all three tracked video questions")
+        # Check the flight path against the log shown in the hero.
+        log = next((a.text for a in home.anchors if "flight-log" in a.attrs.get("class", "").split()), "")
+        hours = re.search(r"(\d+(?:\.\d+)?) of (\d+) hours", log)
+        meters = [n for n in home.tags("div") if n.attrs.get("role") == "meter"]
+        if not hours or len(meters) != 1:
+            self.error(home.relative, "the flight log needs one matching progress meter")
+        else:
+            logged, goal = hours.groups()
+            meter = meters[0]
+            line = next((n for n in home.tags("div") if "flown" in n.attrs.get("class", "").split()), None)
+            remaining = f"{int(goal) - float(logged):.1f} hours"
+            heading = next((n.text for n in home.tags("h2") if n.attrs.get("id") == "proof-heading"), "")
+            if (meter.attrs.get("aria-valuenow") != logged or meter.attrs.get("aria-valuemax") != goal
+                    or meter.attrs.get("aria-valuetext") != f"{logged} of {goal} hours logged"
+                    or f"{logged} hours logged" not in meter.text or f"Goal {goal}" not in meter.text
+                    or remaining not in heading or not line
+                    or line.attrs.get("style") != f"width:calc({logged} / {goal} * 100%)"):
+                self.error(home.relative, "the flight path, labels and accessible values must match the log")
+        profile_links = {a.attrs.get("href") for a in home.anchors if a.section_id == "credentials"}
+        if not {"mailto:nick@nickrae.net", "/Nicholas_Rae_Flight_Resume.pdf"} <= profile_links:
+            self.error(home.relative, "provide direct pilot email and flight résumé links alongside ratings")
+
         targets = {a.attrs.get("href") for a in catalog.anchors}
-        absolute_targets = {urljoin(catalog.url, target) for target in targets if target}
         if not any(app.get("@type") == "SoftwareApplication" and app.get("url") == ORIGIN + "/vitals/" for app in apps):
             self.error(catalog.relative, "missing Vitals desktop entry in structured catalog")
-        for app, card in zip(apps, app_cards):
-            if not app.get("name") or not card.text.strip().startswith(app["name"]):
-                self.error(catalog.relative, "visible app order and names must match the structured catalog", card.line)
-            for url in {app.get("url"), app.get("downloadUrl", app.get("url"))}:
-                if not url or url not in absolute_targets:
-                    self.error(catalog.relative, f"missing public app link for {app.get('name')}")
+        for item, card in zip(entries, app_cards + book_cards):
+            slug = card.attrs.get("id")
+            names = [n.text.strip() for n in catalog.tags("h3") if n.article_id == slug]
+            name = item.get("name", "")
+            if not slug or len(names) != 1 or (name != names[0] and not name.startswith(names[0] + ": ")):
+                self.error(catalog.relative, f"visible title or order differs from catalog entry {name}", card.line)
+            # A link in an unrelated card must never satisfy a product's destination check.
+            urls = {urljoin(catalog.url, a.attrs["href"]) for a in catalog.anchors
+                    if a.article_id == slug and a.attrs.get("href")}
+            if slug == "ceilo":
+                controls = [n for n in catalog.elements if n.article_id == slug and n.tag in {"a", "form", "button"}]
+                if (controls or item.get("url") != catalog.url + "#ceilo" or {"downloadUrl", "installUrl", "sameAs"} & item.keys()
+                        or "Instructor-only preview" not in card.text or "No public enrollment" not in card.text):
+                    self.error(catalog.relative, "Ceilo must stay instructor-only with no public invite or download")
+                continue
+            if slug == "flight-stories" and item.get("downloadUrl") != FLIGHT_STORIES_BETA:
+                self.error(catalog.relative, "missing Flight Stories public beta link")
+            for key in ("url", "downloadUrl", "sameAs"):
+                if (key == "url" or key in item) and item.get(key) not in urls:
+                    self.error(catalog.relative, f"missing {key} on {name}", card.line)
+        # Check public pages and the text index, including article copy and metadata.
+        # The unlinked, noindex policy records stay available to existing readers.
+        paths = [p.path for p in self.pages.values() if not p.noindex]
+        for path in [*paths, self.root / "llms.txt"]:
+            contents = path.read_text()
+            if re.search(r"\b(?:PetFace|SleepGate|SpendSlap)\b", contents, re.I):
+                self.error(path.name, "archived prototypes must stay out of public pages")
+            invites = re.findall(r"(?:https?:)?//testflight\.apple\.com/join/[a-zA-Z0-9]+", contents, re.I)
+            if set(invites) - {FLIGHT_STORIES_BETA}:
+                self.error(path.name, "unrecognized TestFlight invitation on a public page")
         for target in ("/#free-ppl-cards", "/flight-funded/", "https://pilotaitools.com/", "https://stagerail.app/",
+                       "https://github.com/nicholasrae/Lidlight-macOS", "/openclaw-playbook/",
                        "/blog/kalshi-weather-bot.html", "/blog/openclaw-personal-ai-operations-system.html",
                        "https://nicholasrae.github.io/runways-rescues/"):
             if target not in targets:
@@ -580,6 +744,8 @@ class Audit:
         referrals = [a for a in catalog.anchors if a.attrs.get("href") == "https://tesla.com/get-app/referral?code=nicholas204866"]
         if len(referrals) != 1 or "sponsored" not in referrals[0].attrs.get("rel", "").split():
             self.error(catalog.relative, "expected one labeled Tesla referral link with Nick’s code")
+        self.stats["catalog_apps"] = len(apps)
+        self.stats["catalog_books"] = len(books)
         self.stats["catalog_items"] = len(items)
 
     def check_kit(self):
@@ -636,7 +802,8 @@ class Audit:
                 self.error(page.relative, "missing free-ppl-cards anchor")
             if not any(a.attrs.get("href", "").startswith("mailto:nick@nickrae.net") and a.inside_signup for a in page.anchors):
                 self.error(page.relative, "missing signup-help contact within .ppl-signup")
-            if not any(urljoin(page.url, a.attrs.get("href", "")) == ORIGIN + "/privacy/" and a.inside_signup for a in page.anchors):
+            privacy = "/privacy/#email-signup" if page.relative == "index.html" else "/privacy/"
+            if not any(urljoin(page.url, a.attrs.get("href", "")) == ORIGIN + privacy and a.inside_signup for a in page.anchors):
                 self.error(page.relative, "missing privacy link within .ppl-signup")
         if actual_pages != expected_pages:
             self.error("Kit placements", f"missing={sorted(expected_pages - actual_pages)}, unexpected={sorted(actual_pages - expected_pages)}")
@@ -652,6 +819,23 @@ class Audit:
         if len(cards) != 5 or any(len(c["followups"]) != 2 for c in cards):
             self.error("PPL cards", "expected five scenarios with two follow-ups each")
             return
+        home = self.pages[self.root / "index.html"]
+        topics = ["fuel", "weather", "class-d", "inspections", "night-currency"]
+        practice = [n for n in home.tags("article") if "data-topic" in n.attrs]
+        if [n.attrs["data-topic"] for n in practice] != topics:
+            self.error("Practice", "keep the five questions in printable order")
+        for i, (record, question) in enumerate(zip(cards, practice)):
+            if ("hidden" in question.attrs) != bool(i):
+                self.error("Practice", "show only the fuel question before enhancement")
+            if i and any(record[k] not in question.text for k in ("prompt", "rule")):
+                self.error("Practice", "verify online copy against the reviewed card", question.line)
+            if not any(a.attrs.get("href") == record["url"] and "CFR §" in a.text for a in home.anchors):
+                self.error("Practice", "provide a direct regulation link", question.line)
+        next_links = [(a.attrs["data-next"], a.attrs["href"]) for a in home.anchors if "data-next" in a.attrs]
+        if next_links != [(t, "/ppl-oral-exam-scenarios/#" + t) for t in topics[1:]]:
+            self.error("Practice", "each continuation needs a distinct working no-script destination")
+        if sum(a.attrs.get("href") == "/aviation-workbooks/private-pilot/#preview" for a in home.anchors) < 5:
+            self.error("Practice", "keep a direct workbook sample path on every answer")
         first = cards[0]
         sample = [first[key] for key in ("prompt", "rule", "risk", "action", "trap", "ref")]
         sample.extend(text for pair in first["followups"] for text in pair)

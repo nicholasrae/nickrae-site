@@ -1,0 +1,12 @@
+<svg viewBox="0 0 600 144" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#102038"/><stop offset=".56" stop-color="#424769"/><stop offset=".87" stop-color="#cf7360"/><stop offset="1" stop-color="#ffc576"/></linearGradient>
+  </defs>
+  <path fill="url(#sunset)" d="M0 0h600v144H0z"/>
+  <path d="M402 15a26 26 0 1 0 30 34 26 26 0 0 1-30-34" fill="#fff3cd"/>
+  <path d="M42 50h2m61-31h1m59 47h2m29-31h1m157-20h2m115 37h2m68-33h2m-17 65h1M237 21h1m90 58h2M62 91h1" stroke="#fff5d8" stroke-width="2" stroke-linecap="round"/>
+  <path fill="#27293d" d="M0 80l79 25 21-6 64 20 63-13 39 12 22-4 18 5 56-24 18 5 64-18 45 29 73-27 38 7v53H0z"/>
+  <path fill="#101d2d" d="M0 119l44-10 32 13 62-8 38 15 50-4 35 4 38-6 37 3 69-6 34-9 19 5 52-6 21-13 34-1 35-9v57H0z"/>
+  <path fill="#101d2d" d="M195 68l41-8-26-23h14l44 19 22-2q15-2 23 1-6 6-17 7l-28 4-30 32h-13l13-28-43 2-15-14h8z"/>
+  <path d="M108 134h4m7-2h2m67 6h7m17-6h3m112 0h4m7 3h5m24-4h2m54-6h5m4 3h2m11-8h2m18 11h6m12-5h4m69-19h3" stroke="#efc881" stroke-width="2"/>
+</svg>

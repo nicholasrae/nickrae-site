@@ -1,0 +1,15 @@
+<svg viewBox="0 0 600 144" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#255682"/><stop offset="1" stop-color="#92bcc7"/></linearGradient>
+    <linearGradient id="banks" x2="0" y2="1"><stop stop-color="#fff8e6"/><stop offset="1" stop-color="#bfd0d2"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h600v144H0z"/>
+  <path fill="#45788f" d="M0 75l85 35 34-18 61 30 66-15 73 11 61-12 24 8 96-43 22 13 44-28 34 11v80H0z"/>
+  <path fill="#153d56" d="M0 83l68 21 31 21 47-13 81 32H0zm388 61 44-20 20 4 55-24 13 2 80-23v61z"/>
+  <path fill="url(#banks)" d="M0 0h600v40H0z"/>
+  <path fill="#fff3d9" d="M0 0h600v21l-54 6-37-3-40 5-102-13-36 4-100-8-71 14-60-6-36 9L0 26z"/>
+  <path d="M0 40h600M156 99h307" stroke="#e2f2f1" stroke-dasharray="5 5"/>
+  <path d="M315 42v55m-7-48 7-7 7 7m-14 41 7 7 7-7" fill="none" stroke="#ffdda2" stroke-width="2.5"/>
+  <g transform="translate(215 99)"><path fill="#ffe2a6" d="M-56-3l30-2L-9-32h15L-2-5l35 1 13-14h6L51-2l10 2-10 2 1 16h-6L33 4-2 5l8 27H-9L-26 5l-30-2-7-3z"/></g>
+  <text x="330" y="77" font-family="monospace" font-weight="bold" font-size="21" fill="#fff6da">300 FT</text>
+</svg>
