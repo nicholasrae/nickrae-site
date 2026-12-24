@@ -55,7 +55,7 @@
   outline: 3px solid #87520d !important; outline-offset: 3px !important;
 }
 #free-ppl-cards .formkit-alert.formkit-alert-error { background: #fff1f2; border-color: #be123c; color: #9f1239; }
-#free-ppl-cards .formkit-alert.formkit-alert-success { background: #dcfce7; border-color: #15803d; color: #166534; }
+
 .ppl-signup .ppl-signup-note {
   margin: .85rem 0 0; color: var(--muted,var(--text-muted,#aab7c9)); font-size: .82rem; text-align: center;
 }
@@ -80,4 +80,18 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #free-ppl-cards .formkit-form .formkit-submit > span { transition: none; }
+}
+#free-ppl-cards .formkit-alert-success::before {
+  content:""; display:inline-block; width:.86em; height:.44em; margin:0 .72em .23em .24em;
+  border:solid currentColor; border-width:0 0 .16em .16em; transform:rotate(-45deg)
+}
+@media(prefers-reduced-motion:no-preference){
+ #free-ppl-cards .formkit-alert-success {animation:cards-ready .25s ease-out}
+ #free-ppl-cards .formkit-alert-success::before {animation:cards-check .44s ease-out}
+ @keyframes cards-ready {from{opacity:.4;transform:translateY(5px)}}
+ @keyframes cards-check {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+#free-ppl-cards .formkit-alert.formkit-alert-success {
+  padding:.85rem 1rem;border:1px solid #94d7b4;border-radius:.65rem;
+  line-height:1.45;font-weight:600;background:#e7f8ee;color:#104f37;
 }

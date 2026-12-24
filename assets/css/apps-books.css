@@ -313,3 +313,12 @@ a:hover { text-decoration-thickness: 2px; }
   :is(.book-card, .app-card):target:focus-visible { outline-color: Highlight; }
   .catalog-actions .catalog-primary { border: 1px solid ButtonText; }
 }
+@media(prefers-reduced-motion:no-preference) {
+ .app-card,.app-mark,.book-card img {transition:translate .2s ease,scale .2s ease,border-color .2s ease,box-shadow .2s ease}
+ .app-card:is(:focus-within,:active) {border-color:var(--catalog-gold)}
+ .app-card:is(:focus-within,:active) .app-mark,.book-card:active img {scale:1.055}
+ @media(hover:hover){
+  .app-card:hover {translate:0 -3px;border-color:var(--catalog-gold);box-shadow:0 14px 32px #020c1545}
+  .app-card:hover .app-mark,.book-card:hover img {scale:1.055}
+ }
+}

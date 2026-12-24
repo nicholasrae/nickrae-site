@@ -181,11 +181,13 @@
     reverse.style.clipPath = cut(1);
     const A = 1-2*a*a, B = -2*a*b;
     reverse.style.transform = 'matrix(' + [-A,-B,B,-A,A*w+2*k*a,B*w+2*k*b].join(',') + ')';
+    const lift = Math.sin(Math.PI*fraction);
+    reverse.style.filter = 'brightness('+(1+.04*lift)+')';
     const angle = Math.atan2(b,a)*180/Math.PI, offset = a*w + b*h - k;
     const shade = (degrees, stops) => 'linear-gradient(' + degrees + 'deg,' + stops + ')';
-    front.style.setProperty('--light', shade(90+angle, 'transparent '+(k-68)+'px,#61451d33 '+(k-7)+'px,#30200f55 '+k+'px'));
-    answer.style.setProperty('--light', shade(90+angle, 'transparent '+(k-1)+'px,#39230755 '+k+'px,transparent '+(k+54)+'px'));
-    reverse.style.setProperty('--light', shade(90-angle, 'transparent '+(offset-100)+'px,#926f4020 '+(offset-50)+'px,#ffffff9c '+(offset-16)+'px,#68451c44 '+offset+'px'));
+    front.style.setProperty('--light', shade(90+angle, 'transparent '+(k-(48+56*lift))+'px,#61451d33 '+(k-7)+'px,#30200f55 '+k+'px'));
+    answer.style.setProperty('--light', shade(90+angle, 'transparent '+(k-1)+'px,#39230778 '+k+'px,transparent '+(k+32+54*lift)+'px'));
+    reverse.style.setProperty('--light', shade(90-angle, 'transparent '+(offset-100)+'px,#926f4020 '+(offset-50)+'px,#ffffffc4 '+(offset-16)+'px,#68451c44 '+offset+'px'));
   }
 
   function turn(end) {
@@ -218,7 +220,16 @@
       jumping = false;
       opener = link;
       select(index);
+      const start=link.querySelector('img').getBoundingClientRect();
       reader.showModal();
+      if (moving() && reader.animate && start.width) {
+        const end=reader.getBoundingClientRect();
+        const dx=start.left+start.width/2-end.left-end.width/2;
+        const dy=start.top+start.height/2-end.top-end.height/2;
+        const scale=Math.max(.32,Math.min(.87,start.width/end.width));
+        reader.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:.25},
+                        {transform:'none',opacity:1}],{duration:350,easing:'cubic-bezier(.2,.78,.25,1)'});
+      }
       event.preventDefault();
       // Do not count opening the excerpt as a visit to the full sample.
       link.dataset.event = 'workbook_excerpt_open';
