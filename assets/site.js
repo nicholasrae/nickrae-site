@@ -455,8 +455,8 @@
     if (ga4Configured) window[`ga-disable-${GA4_ID}`] = false;
     if (!analyticsConfigured) {
       analyticsConfigured = true;
-      // A connected Ads destination may already share the GA4 tag. Disable all
-      // automatic config pageviews, then emit exactly one explicitly to GA4.
+      // TAG_ID loads the shared Ads and Analytics tag. Configuring GA4_ID
+      // again triggers a second loader. Use it only to route GA4 events.
       const config = {
         send_page_view: false,
         allow_google_signals: false,
@@ -468,11 +468,9 @@
         // campaign attribution while page_location continues to omit queries.
         ...googleCampaign()
       };
-      // Set before either config so automatic GA4 session/first-visit events
-      // inherit the same classification as our explicit pageview and events.
+      // Apply the same labels to automatic session and first-visit events.
       window.gtag('set', config);
       window.gtag('config', TAG_ID, config);
-      if (ga4Configured) window.gtag('config', GA4_ID, config);
     }
     measurementReady();
   }
@@ -480,7 +478,7 @@
   function loadAnalytics() {
     if (!productionHost || globalPrivacyControl() || analyticsReady || currentConsent() !== 'allow') return;
     // Run the same event classifiers without creating a Google queue, loading
-    // either tag or clearing the GA opt-out. Diagnostics stay on the page.
+    // the tag or clearing the GA opt-out. Diagnostics stay on the page.
     if (testTraffic) {
       if (ga4Configured) measurementReady();
       return;

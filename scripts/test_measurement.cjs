@@ -156,6 +156,12 @@ function signupFixture(afterSubscribe) {
   return {signup, form, statuses, submit, complete, addSuccess};
 }
 function test(name, fn) { fn(); tests.push(name); }
+function assertSharedTag(e) {
+  const configs = e.commands('config');
+  assert.deepEqual(configs.map(c => c[1]), ['AW-18126210838']);
+  assert.equal(configs[0][2].send_page_view, false);
+}
+
 
 test('Plain signup failure messages preserve useful Kit validation', () => {
   const {signupError} = environment().window.testAPI;
@@ -446,7 +452,7 @@ test('Campaign source, medium and content cannot be mixed between X and YouTube'
     const f = nativeAttributionFixture(e);f.submit();
     assert.equal(f.fields.find(input => input.name === 'search').value, '', query);
     e.window.NickRaePrivacy.allow();
-    assert.equal(e.commands('config').length, 2);
+    assertSharedTag(e);
     e.commands('config').forEach(config => assert(!Object.keys(config[2]).some(key => key.startsWith('campaign_')), query));
   }
 });
@@ -459,7 +465,7 @@ test('Known campaign reaches consent-gated Google through documented fields, wit
     const e = environment();e.window.location.search = '?' + campaign.query + '&email=secret%40example.com';
     assert.equal(e.scripts.length, 0);assert.equal(e.commands('config').length, 0);
     e.window.NickRaePrivacy.allow();
-    assert.equal(e.commands('config').length, 2);
+    assertSharedTag(e);
     e.commands('config').forEach(config => {
       assert.equal(config[2].campaign_source, campaign.source);assert.equal(config[2].campaign_medium, campaign.medium);
       assert.equal(config[2].campaign_name, 'free_ppl_cards');assert.equal(config[2].campaign_content, campaign.content);
@@ -473,7 +479,7 @@ test('Published MedGuide newsletter attribution is consent-gated, exact and free
   e.window.location = new URL('https://nickrae.net' + medguideNewsletterPath + '?' + medguideNewsletterQuery + '&email=secret%40example.com&token=private-token&utm_term=private-keyword#private-fragment');
   assert.equal(e.createdScripts.length, 0);assert.equal(e.commands('config').length, 0);assert.equal(e.allEvents().length, 0);
   e.window.NickRaePrivacy.allow();
-  assert.equal(e.commands('config').length, 2);
+  assertSharedTag(e);
   for (const command of [...e.commands('config'), ...e.commands('set')]) {
     const config = command[command.length - 1];
     assert.equal(config.campaign_source, 'pilot_ai_tools');assert.equal(config.campaign_medium, 'email');
@@ -500,7 +506,7 @@ test('MedGuide attribution rejects missing, duplicate, malformed, unknown and wr
   for (const {path, query} of cases) {
     const e = environment();e.window.location = new URL('https://nickrae.net' + path + '?' + query);
     e.window.NickRaePrivacy.allow();
-    assert.equal(e.commands('config').length, 2);
+    assertSharedTag(e);
     for (const command of [...e.commands('config'), ...e.commands('set')]) {
       const config = command[command.length - 1];
       assert(!Object.keys(config).some(key => key.startsWith('campaign_')), path + '?' + query);
@@ -888,7 +894,7 @@ test('Absent, malformed or duplicate QA markers keep ordinary traffic non-test w
   for(const search of ['', '?analytics_test=0','?analytics_test=true','?analytics_test=01','?analytics_test=','?ANALYTICS_TEST=1','?analytics_test[]=1','?analytics_test=1&analytics_test=1','?analytics_test=1&analytics_test=0','?analytics_test=1%20']) {
     const e=environment({search});e.window.NickRaePrivacy.allow();
     assert.equal(new URL(e.scripts[0].src).searchParams.get('id'),'AW-18126210838',search);
-    assert.deepEqual(e.commands('config').map(x=>x[1]),['AW-18126210838',TEST_GA4_ID]);
+    assertSharedTag(e);
     for(const payload of [e.commands('set')[0][1],...e.commands('config').map(x=>x[2]),...e.allEvents().map(x=>x.params)]) {
       assert.equal(payload.test_traffic,'no',search);assert(!Object.hasOwn(payload,'traffic_type'));assert(!Object.hasOwn(payload,'debug_mode'));
     }
@@ -947,11 +953,25 @@ test('QA marker stays out of forwarded links, Kit attribution and persistent sto
   assert.equal(new URLSearchParams(values.search).get('utm_source'),'youtube');
   assert.equal(e.storage.size,0);
 });
+test('Configure the shared Google tag once and route the page view and sample click only to GA4', () => {
+  const e = environment();
+  e.window.testAPI.attachGlobalTracking();
+  e.window.NickRaePrivacy.allow();
+  e.window.NickRaePrivacy.allow();
+  e.click('https://nickrae.net/aviation-workbooks/private-pilot/#preview');
+  assert.deepEqual(e.createdScripts.map(s => new URL(s.src).searchParams.get('id')), ['AW-18126210838']);
+  assertSharedTag(e);
+  assert.deepEqual(e.allEvents().map(x => x.name), ['page_view', 'workbook_preview_click']);
+  for (const {params} of e.allEvents()) {
+    assert.equal(params.send_to, TEST_GA4_ID);
+    assert.equal(params.test_traffic, 'no');
+  }
+});
 test('Allow loads once and strips URL/referrer query and fragment', () => {
   const e = environment();e.window.NickRaePrivacy.allow();e.window.NickRaePrivacy.allow();
   assert.equal(e.scripts.length, 1);
   const configs = e.commands('config');
-  assert.deepEqual(configs.map(x=>x[1]), ['AW-18126210838', TEST_GA4_ID]);
+  assertSharedTag(e);
   configs.forEach(config => {
     assert.equal(config[2].page_location, 'https://nickrae.net/aviation-workbooks/private-pilot/');
     assert.equal(config[2].page_referrer, 'https://example.com/article');
@@ -1215,7 +1235,7 @@ test('Consent withdrawal during script loading cannot queue or replay custom eve
   assert.equal(e.window[`ga-disable-${TEST_GA4_ID}`],true);
   e.window.NickRaePrivacy.allow();
   assert.equal(e.createdScripts.length,1);assert.equal(e.scripts.length,1);
-  assert.equal(e.commands('config').length,2);
+  assertSharedTag(e);
   assert.deepEqual(e.allEvents().map(x=>x.name),['page_view']);
   e.click('https://www.amazon.com/dp/B0GN81JP9R');assert.equal(e.events().length,1);
 });
@@ -1228,7 +1248,7 @@ test('A regrant before navigation completes reuses the loader without duplicate 
     assert.equal(e.window[`ga-disable-${TEST_GA4_ID}`],false);
     e.click('https://www.amazon.com/dp/B0GN81JP9R');
   }
-  assert.equal(e.createdScripts.length,1);assert.equal(e.commands('config').length,2);
+  assert.equal(e.createdScripts.length,1);assertSharedTag(e);
   assert.equal(e.commands('js').length,1);
   assert.equal(e.allEvents().filter(x=>x.name==='page_view').length,1);
   assert.equal(e.events().length,3);
@@ -1238,7 +1258,7 @@ test('A failed loader can retry without reconfiguring or duplicating pageviews',
   e.scripts[0].onerror();assert.equal(e.scripts.length,0);assert.equal(e.allEvents().length,0);
   e.window.NickRaePrivacy.allow();e.finishLoading();
   assert.equal(e.createdScripts.length,2);assert.equal(e.scripts.length,1);
-  assert.equal(e.commands('config').length,2);assert.equal(e.allEvents().length,1);
+  assertSharedTag(e);assert.equal(e.allEvents().length,1);
 });
 test('Cross-tab withdrawal disables GA4 and invalidates a pending accepted form', () => {
   const e=environment(),f=signupFixture();e.window.testAPI.measurePplSignup(f.signup,0);
