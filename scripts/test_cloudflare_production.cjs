@@ -236,7 +236,8 @@ async function test(name, fn) {await fn(); passed++; console.log('PASS ' + name)
   await test('production controls and internal data never enter the public file map', async () => {
     for (const file of Object.keys(manifest.files)) assert.ok(!/^(?:scripts\/|data\/|sketches\/|\.|_|CNAME$)/.test(file), file);
     const source = bodies.get('/assets/site.js').toString();
-    assert.match(source, /window\.location\.protocol !== 'https:' \|\| !\['nickrae\.net', 'www\.nickrae\.net'\]\.includes\(window\.location\.hostname\)/);
+    assert.match(source, /const productionHost = window\.location\.protocol === 'https:'\s*&& \['nickrae\.net', 'www\.nickrae\.net'\]\.includes\(window\.location\.hostname\)/);
+    assert.match(source, /function loadAnalytics\(\) \{\s*if \(!productionHost \|\| [^\n]+\) return;/);
     assert.equal(bodies.get('/robots.txt').toString(), await fs.readFile(path.join(root, 'robots.txt'), 'utf8'));
     assert.equal(bodies.get('/sitemap.xml').toString(), await fs.readFile(path.join(root, 'sitemap.xml'), 'utf8'));
   });

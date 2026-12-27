@@ -158,7 +158,8 @@ const hash = body => crypto.createHash('sha256').update(body).digest('hex');
   });
   await test('preview source preserves production-only Google SDK host gate and Kit identity', async () => {
     const js = bodies.get('/assets/site.js').toString();
-    assert.match(js, /window\.location\.protocol !== 'https:' \|\| !\['nickrae\.net', 'www\.nickrae\.net'\]\.includes\(window\.location\.hostname\)/);
+    assert.match(js, /const productionHost = window\.location\.protocol === 'https:'\s*&& \['nickrae\.net', 'www\.nickrae\.net'\]\.includes\(window\.location\.hostname\)/);
+    assert.match(js, /function loadAnalytics\(\) \{\s*if \(!productionHost \|\| [^\n]+\) return;/);
     const html = bodies.get('/aviation-workbooks/private-pilot/index.html').toString();
     assert.match(html, /data-uid="899d974875"/);
     assert.match(html, /https:\/\/f\.convertkit\.com\/ckjs\/ck\.5\.js/);

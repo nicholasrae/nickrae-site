@@ -2,8 +2,6 @@
   'use strict';
 
   const TAG_ID = 'AW-18126210838';
-  // Google serves the shared tag by this ID. QA configures only the GA4 destination.
-  const GOOGLE_TAG_ID = 'GT-KVHN76SW';
   // Set only after the production web stream and its Measurement ID are verified.
   const GA4_ID = 'G-VLXK9FKZ0R';
   const ga4Configured = typeof GA4_ID === 'string' && /^G-[A-Z0-9]+$/.test(GA4_ID);
@@ -24,13 +22,37 @@
   const matchingAssetVersion = 'a6234c7a4fc4';
   let confirmedSignupClient;
   let matchingExplicitAllowPending = false;
-  // Deliberate, per-page QA only. This flag is never stored or forwarded, and
-  // it cannot enable measurement on a preview, localhost or insecure page.
-  const qaQuery = new URLSearchParams(window.location.search);
-  const testTraffic = window.location.protocol === 'https:'
-    && ['nickrae.net', 'www.nickrae.net'].includes(window.location.hostname)
-    && qaQuery.getAll('analytics_test').length === 1
-    && qaQuery.get('analytics_test') === '1';
+  // Suppress measurement for the whole test tab, even before a consent choice.
+  // Only this bit persists. Never append it to a link, form or shared URL.
+  const productionHost = window.location.protocol === 'https:'
+    && ['nickrae.net', 'www.nickrae.net'].includes(window.location.hostname);
+  const TEST_KEY = 'nickrae_analytics_test_v1';
+  function testSession() {
+    if (!productionHost) return false;
+    try { return window.sessionStorage.getItem(TEST_KEY) === '1'; }
+    catch (_) { return true; } // Cannot rule out a test visit. Keep Google off.
+  }
+  const markers = new URLSearchParams(window.location.search).getAll('analytics_test');
+  const startTest = productionHost && markers.length === 1 && markers[0] === '1';
+  if (startTest) {
+    try { window.sessionStorage.setItem(TEST_KEY, '1'); } catch (_) {}
+  }
+  const testTraffic = startTest || testSession();
+
+  // Some browsers allow reads but drop writes when storage is full. In that
+  // state even a clean URL could be the second page of an unrecorded test.
+  // Probe only after consent, leaving no marker on ordinary visits.
+  function canStartGoogle() {
+    try {
+      const tab = window.sessionStorage;
+      if (tab.getItem(TEST_KEY) === '1') return false;
+      tab.setItem(TEST_KEY, '0');
+      const writable = tab.getItem(TEST_KEY) === '0';
+      tab.removeItem(TEST_KEY);
+      return writable;
+    } catch (_) { return false; }
+  }
+
   // Only campaign values we publish are eligible for forwarding or Google
   // measurement. Never turn arbitrary URL text into subscriber/analytics data.
   const PPL_CAMPAIGNS = new Map([
@@ -145,7 +167,7 @@
   }
 
   function matchingLinkPresent() {
-    if (!PPL_MATCHING_CONFIG.enabled || window.location.protocol !== 'https:'
+    if (testTraffic || !PPL_MATCHING_CONFIG.enabled || window.location.protocol !== 'https:'
       || window.location.hostname !== 'nickrae.net' || window.location.port
       || !/^\/aviation-workbooks\/private-pilot\/(?:index\.html)?$/.test(window.location.pathname)) return false;
     const query = new URLSearchParams(window.location.search);
@@ -165,7 +187,9 @@
     script.onload = () => {
       if (confirmedSignupClient || !window.NickRaeConfirmedSignup?.create) return;
       confirmedSignupClient = window.NickRaeConfirmedSignup.create({
-        config: PPL_MATCHING_CONFIG, currentConsent, globalPrivacyControl,
+        // Keep receipt withdrawals available, but never grant or attach a test click.
+        config: testTraffic ? {...PPL_MATCHING_CONFIG, enabled: false} : PPL_MATCHING_CONFIG,
+        currentConsent, globalPrivacyControl,
         onStatus: matchingStatus,
         onChoiceNeeded: () => { if (!matchingExplicitAllowPending) showBanner(true); }
       });
@@ -268,8 +292,7 @@
   }
 
   function canAttributePplAmazon() {
-    if (window.location.protocol !== 'https:'
-      || !['nickrae.net', 'www.nickrae.net'].includes(window.location.hostname)
+    if (!productionHost || testTraffic
       || window.location.port
       || !/^\/aviation-workbooks\/private-pilot\/(?:index\.html)?$/.test(window.location.pathname)
       || new URLSearchParams(window.location.search).has('analytics_test')) return false;
@@ -385,7 +408,7 @@
 
   function canMeasure() {
     return ga4Configured && analyticsReady && !globalPrivacyControl()
-      && currentConsent() === 'allow' && typeof window.gtag === 'function';
+      && currentConsent() === 'allow' && (testTraffic || typeof window.gtag === 'function');
   }
 
   function trackEvent(name, parameters = {}, onProcessed) {
@@ -399,24 +422,34 @@
       details.event_callback = onProcessed;
       details.event_timeout = OUTBOUND_WAIT_MS;
     }
-    window.gtag('event', name, {
+    const params = {
       ...details,
       page_path: window.location.pathname,
       page_location: measurementUrl(window.location.href),
       page_referrer: document.referrer ? measurementUrl(document.referrer) : '',
       measurement_version: '2026-10-14',
-      ...trafficLabels(),
-      send_to: GA4_ID
-    });
+      ...trafficLabels()
+    };
+    if (testTraffic) {
+      window.dispatchEvent(new CustomEvent('nickrae:test-event', {detail: {name, params}}));
+    } else {
+      window.gtag('event', name, {...params, send_to: GA4_ID});
+    }
     return true;
   }
 
+  function measurementReady() {
+    analyticsReady = true;
+    if (!pageViewSent) pageViewSent = trackEvent('page_view');
+    window.dispatchEvent(new CustomEvent('nickrae:analytics-ready'));
+  }
+
   function activateMeasurement() {
-    if (!analyticsLoaded || analyticsReady || globalPrivacyControl() || currentConsent() !== 'allow') return;
+    if (testTraffic || !analyticsLoaded || analyticsReady || globalPrivacyControl() || currentConsent() !== 'allow') return;
     window.gtag('consent', 'update', {
-      ad_storage: testTraffic ? 'denied' : 'granted',
+      ad_storage: 'granted',
       analytics_storage: 'granted',
-      ad_user_data: testTraffic ? 'denied' : 'granted',
+      ad_user_data: 'granted',
       ad_personalization: 'denied'
     });
     if (ga4Configured) window[`ga-disable-${GA4_ID}`] = false;
@@ -438,20 +471,21 @@
       // Set before either config so automatic GA4 session/first-visit events
       // inherit the same classification as our explicit pageview and events.
       window.gtag('set', config);
-      // QA uses only the dedicated GA4 destination, never the Ads config.
-      if (!testTraffic) window.gtag('config', TAG_ID, config);
+      window.gtag('config', TAG_ID, config);
       if (ga4Configured) window.gtag('config', GA4_ID, config);
     }
-    analyticsReady = true;
-    if (!pageViewSent) pageViewSent = trackEvent('page_view');
-    window.dispatchEvent(new CustomEvent('nickrae:analytics-ready'));
+    measurementReady();
   }
 
   function loadAnalytics() {
-    // Local previews and staging hosts must never pollute production reports.
-    if (window.location.protocol !== 'https:' || !['nickrae.net', 'www.nickrae.net'].includes(window.location.hostname)) return;
-    if (globalPrivacyControl() || (testTraffic && !ga4Configured)) return;
-    if (analyticsReady || currentConsent() !== 'allow') return;
+    if (!productionHost || globalPrivacyControl() || analyticsReady || currentConsent() !== 'allow') return;
+    // Run the same event classifiers without creating a Google queue, loading
+    // either tag or clearing the GA opt-out. Diagnostics stay on the page.
+    if (testTraffic) {
+      if (ga4Configured) measurementReady();
+      return;
+    }
+    if (!canStartGoogle()) return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag(){ window.dataLayer.push(arguments); };
     if (!analyticsInitialized) {
@@ -470,7 +504,7 @@
     if (!analyticsScript) {
       analyticsScript = document.createElement('script');
       analyticsScript.async = true;
-      analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(testTraffic ? GOOGLE_TAG_ID : TAG_ID)}`;
+      analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(TAG_ID)}`;
       analyticsScript.onload = () => {
         analyticsLoaded = true;
         activateMeasurement();
@@ -586,7 +620,7 @@
           destination_host: url.hostname
         };
         const target = (link.getAttribute('target') || document.querySelector('base[target]')?.getAttribute('target') || '').toLowerCase();
-        const waitForOutbound = canMeasure() && link.matches('a[href]') && url.origin !== window.location.origin
+        const waitForOutbound = !testTraffic && canMeasure() && link.matches('a[href]') && url.origin !== window.location.origin
           && event.cancelable && !event.defaultPrevented && event.button === 0
           && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
           && (!target || target === '_self') && !link.onclick
@@ -957,6 +991,16 @@
     else if (!currentConsent()) showBanner();
   }
 
+  // A page cached before QA started may still have the active Google SDK.
+  // Re-enter through the test-only path before accepting more interactions.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && !testTraffic && testSession()) {
+      if (ga4Configured) window[`ga-disable-${GA4_ID}`] = true;
+      analyticsReady = false;
+      window.location.reload();
+    }
+  }, true);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
 
@@ -997,5 +1041,5 @@
   };
   // Shared entry point for the calculator; it uses the same consent, host,
   // destination and URL protections as clicks and signup measurement.
-  window.NickRaeMeasurement = Object.freeze({track: (name, parameters) => trackEvent(name, parameters)});
+  window.NickRaeMeasurement = Object.freeze({testMode: testTraffic, track: (name, parameters) => trackEvent(name, parameters)});
 })();

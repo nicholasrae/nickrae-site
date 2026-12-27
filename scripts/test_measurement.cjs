@@ -47,7 +47,7 @@ class Element extends Events {
   getClientRects() { return this.hidden ? [] : [this.rect]; }
   getBoundingClientRect() { return this.rect; }
 }
-function environment({allowed = false, initialConsent = allowed ? 'allow' : null, origin = 'https://nickrae.net', ga4Id = TEST_GA4_ID, autoLoad = true, baseTarget = null, search = '?email=secret@example.com', gpc = false} = {}) {
+function environment({session = new Map(), allowed = false, initialConsent = allowed ? 'allow' : null, origin = 'https://nickrae.net', ga4Id = TEST_GA4_ID, autoLoad = true, baseTarget = null, search = '?email=secret@example.com', gpc = false} = {}) {
   const storage = new Map(initialConsent ? [['nickrae_analytics_consent_v1', initialConsent]] : []);
   const scripts = [], createdScripts = [], observers = [], intersections = [], cookieWrites = [], reloads = [];
   const timers = new Map(), navigations = [];
@@ -73,11 +73,13 @@ function environment({allowed = false, initialConsent = allowed ? 'allow' : null
   Object.defineProperty(document, 'cookie', {
     get() { return '_ga=test; _ga_EXAMPLE=test'; }, set(v) { cookieWrites.push(v); }
   });
-  const window = new Events();
+  const window = new Events(), diagnostics = [];
+  window.addEventListener('nickrae:test-event', e => diagnostics.push(e.detail));
   Object.assign(window, {
     location: new URL(origin + '/aviation-workbooks/private-pilot/' + search + '#private-token'),
     navigator: {globalPrivacyControl: gpc},
     innerWidth: 1000, innerHeight: 800,
+    sessionStorage: {getItem: k => session.get(k) ?? null, setItem: (k,v) => session.set(k,v), removeItem: k => session.delete(k)},
     localStorage: {getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k)},
     getComputedStyle: e => e.style,
     setTimeout(fn, delay) {const id=++timerId;timers.set(id,{fn,at:clock+delay});return id;},
@@ -102,7 +104,7 @@ function environment({allowed = false, initialConsent = allowed ? 'allow' : null
     observe() {} unobserve() {}
   }
   const context = {window, document, URL, URLSearchParams, Set, Date, MutationObserver: Observer,
-    IntersectionObserver: Intersection, CustomEvent: class {constructor(type) {this.type = type;}}, console};
+    IntersectionObserver: Intersection, CustomEvent: class {constructor(type, init) {this.type = type; this.detail = init?.detail;}}, console};
   const idPattern = /const GA4_ID = (?:null|'G-[A-Z0-9]+'|\"G-[A-Z0-9]+\");/;
   assert(idPattern.test(source), 'Expected exactly one explicit GA4 configuration constant');
   const fixtureSource = source.replace(idPattern, `const GA4_ID = ${JSON.stringify(ga4Id)};`);
@@ -131,7 +133,7 @@ function environment({allowed = false, initialConsent = allowed ? 'allow' : null
     clock+=ms;
     for(const [id,timer] of timers) if(timer.at<=clock) {timers.delete(id);timer.fn();}
   };
-  return {window, document, storage, scripts, createdScripts, observers, intersections, cookieWrites, reloads, events, allEvents, commands, click, finishLoading, timers, navigations, advanceTimers};
+  return {window, document, storage, session, diagnostics, scripts, createdScripts, observers, intersections, cookieWrites, reloads, events, allEvents, commands, click, finishLoading, timers, navigations, advanceTimers};
 }
 function signupFixture(afterSubscribe) {
   const signup = new Element(), form = new Element();
@@ -691,17 +693,14 @@ test('Google Search tuple rejects missing, duplicate, mixed, unknown and persona
     e.commands('config').forEach(config=>assert(!Object.keys(config[2]).some(key=>key.startsWith('campaign_')),value));
   }
 });
-test('Owned Google campaign QA remains GA4-only with labels and no simulated conversion', () => {
+test('QA on a Google campaign landing has only local diagnostics and no Ads conversions', () => {
   const e=environment({search:'?analytics_test=1&'+googleSearchCampaignQuery+'&gclid=synthetic-not-a-click'});
   e.window.NickRaePrivacy.allow();
-  assert.deepEqual(e.commands('config').map(config=>config[1]),[TEST_GA4_ID]);
-  const config=e.commands('config')[0][2];
-  assert.equal(config.campaign_source,'google');assert.equal(config.campaign_medium,'cpc');
-  assert.equal(config.campaign_content,'ppl_search_v1');assert.equal(config.test_traffic,'yes');
-  assert.equal(config.traffic_type,'internal');assert.equal(config.debug_mode,true);
-  assert.equal(config.page_location,'https://nickrae.net/aviation-workbooks/private-pilot/');
-  assert(!JSON.stringify(e.commands('config')).includes('synthetic-not-a-click'));
-  assert.deepEqual(e.allEvents().map(event=>event.name),['page_view']);
+  assertLocalOnly(e);
+  assert.deepEqual(e.diagnostics.map(event=>event.name),['page_view']);
+  const params=e.diagnostics[0].params;
+  assert.equal(params.page_location,'https://nickrae.net/aviation-workbooks/private-pilot/');
+  assert(!JSON.stringify(params).includes('synthetic-not-a-click'));
   e.window.testAPI.attachPplNativeAttribution();const f=nativeAttributionFixture(e);f.submit();
   assert.equal(f.fields.find(input=>input.name==='search').value,'?'+googleSearchCampaignQuery);
   assert(!JSON.stringify(f.fields.map(input=>input.value)).includes('analytics_test'));
@@ -805,25 +804,85 @@ test('Localhost, loopback, dev hosts and insecure HTTP never load production mea
     assert.equal(e.scripts.length,0,origin);assert.equal(e.events().length,0,origin);
   }
 });
-test('Exact production QA marker labels config before pageview and every event, with Ads disabled', () => {
+function assertLocalOnly(e) {
+  assert.equal(e.window.NickRaeMeasurement.testMode, true);
+  assert.equal(e.window['ga-disable-' + TEST_GA4_ID], true);
+  assert.equal(e.window.gtag, undefined);
+  assert.equal(e.window.dataLayer, undefined);
+  assert.equal(e.createdScripts.length, 0);
+  for (const {params} of e.diagnostics) {
+    assert.equal(params.test_traffic, 'yes');
+    assert.equal(params.traffic_type, 'internal');
+    assert.equal(params.debug_mode, true);
+    for (const key of ['send_to', 'event_callback', 'event_timeout']) assert(!Object.hasOwn(params, key));
+    assert(!/analytics_test|secret/.test(JSON.stringify(params)));
+  }
+}
+test('Test mode keeps labeled diagnostics on the page, with no Google script, queue or click delay', () => {
   for (const origin of ['https://nickrae.net','https://www.nickrae.net']) {
     const e=environment({origin,search:'?analytics_test=1&email=secret%40example.com'});
-    e.window.testAPI.attachGlobalTracking();e.window.NickRaePrivacy.allow();
-    assert.equal(e.scripts.length,1);
-    assert.equal(new URL(e.scripts[0].src).searchParams.get('id'),'GT-KVHN76SW');
-    assert.deepEqual(e.commands('config').map(x=>x[1]),[TEST_GA4_ID]);
-    const queue=Array.from(e.window.dataLayer),setIndex=queue.findIndex(x=>x[0]==='set'),configIndex=queue.findIndex(x=>x[0]==='config'),viewIndex=queue.findIndex(x=>x[0]==='event');
-    assert(setIndex<configIndex&&configIndex<viewIndex);
-    e.click('https://www.amazon.com/dp/B0GN81JP9R');
+    e.window.testAPI.attachGlobalTracking();
+    e.window.NickRaePrivacy.allow();
+    assert.equal(e.click('https://www.amazon.com/dp/B0GN81JP9R').preventCalls,0);
     e.window.NickRaeMeasurement.track('flight_hour_calculator_use',{test_traffic:'no',traffic_type:'external',debug_mode:false});
-    const payloads=[e.commands('set')[0][1],e.commands('config')[0][2],...e.allEvents().map(x=>x.params)];
-    for(const payload of payloads) {
-      assert.equal(payload.test_traffic,'yes');assert.equal(payload.traffic_type,'internal');assert.equal(payload.debug_mode,true);
-      assert(!JSON.stringify(payload).includes('analytics_test'));assert(!JSON.stringify(payload).includes('secret'));
-    }
-    assert(e.commands('consent').every(x=>x[2].ad_storage==='denied'&&x[2].ad_user_data==='denied'&&x[2].ad_personalization==='denied'));
+    assert.deepEqual(e.diagnostics.map(x=>x.name),['page_view','amazon_click','flight_hour_calculator_use']);
+    assertLocalOnly(e);
     assert.deepEqual([...e.storage.keys()],['nickrae_analytics_consent_v1']);
+    assert.deepEqual([...e.session],[['nickrae_analytics_test_v1','1']]);
   }
+});
+test('A marker before consent protects the next page, reload and campaign landing without modifying ordinary tabs', () => {
+  const first=environment({search:'?analytics_test=1'});
+  assertLocalOnly(first);
+  assert.equal(first.diagnostics.length,0);
+  for (const search of ['', '?q=secret', '?analytics_test=1&analytics_test=0', '?'+googleSearchCampaignQuery]) {
+    const next=environment({session:first.session,search,allowed:true});
+    const f=amazonLinkFixture(next);
+    next.document.dispatchEvent({type:'DOMContentLoaded'});
+    assert.equal(f.links[0].href,f.raw[0]);
+    assert.deepEqual(next.diagnostics.map(x=>x.name),['page_view']);
+    assertLocalOnly(next);
+  }
+  const normal=environment({allowed:true});
+  normal.document.dispatchEvent({type:'DOMContentLoaded'});
+  assert.equal(normal.window.NickRaeMeasurement.testMode,false);
+  assert.equal(normal.allEvents()[0].params.test_traffic,'no');
+  assert.equal(normal.diagnostics.length,0);
+  assert.equal(normal.session.size,0);
+});
+test('Blocked tab storage does not allow a Google load or break the page', () => {
+  const blocked=()=>{throw new Error('Storage disabled');};
+  for (const search of ['', '?analytics_test=1']) {
+    const e=environment({session:{get:blocked,set:blocked},allowed:true,search});
+    e.document.dispatchEvent({type:'DOMContentLoaded'});
+    assertLocalOnly(e);
+  }
+});
+test('Full or silently unwritable session storage keeps Google off even on a following clean URL', () => {
+  for (const set of [() => { throw Error('quota'); }, () => {}]) {
+    const session={get:()=>null,set,delete:()=>{}};
+    const first=environment({session,search:'?analytics_test=1',allowed:true});
+    first.document.dispatchEvent({type:'DOMContentLoaded'});
+    assertLocalOnly(first);
+    const follow=environment({session,search:'',allowed:true});
+    follow.document.dispatchEvent({type:'DOMContentLoaded'});
+    assert.equal(follow.createdScripts.length,0);
+    assert.equal(follow.window.dataLayer,undefined);
+    assert.equal(follow.window['ga-disable-' + TEST_GA4_ID],true);
+  }
+});
+test('Restoring a pre-test page from history disables its active tag and reloads in test mode', () => {
+  const e=environment({allowed:true});
+  e.document.dispatchEvent({type:'DOMContentLoaded'});
+  assert.equal(e.allEvents().length,1);
+  e.window.dispatchEvent({type:'pageshow',persisted:true});
+  assert.equal(e.reloads.length,0);
+  environment({search:'?analytics_test=1',session:e.session});
+  e.window.dispatchEvent({type:'pageshow',persisted:true});
+  assert.equal(e.reloads.length,1);
+  assert.equal(e.reloads[0].disabled,true);
+  assert.equal(e.window.NickRaeMeasurement.track('amazon_click'),false);
+  assert.equal(e.allEvents().length,1);
 });
 test('Absent, malformed or duplicate QA markers keep ordinary traffic non-test without debug/internal labels', () => {
   for(const search of ['', '?analytics_test=0','?analytics_test=true','?analytics_test=01','?analytics_test=','?ANALYTICS_TEST=1','?analytics_test[]=1','?analytics_test=1&analytics_test=1','?analytics_test=1&analytics_test=0','?analytics_test=1%20']) {
@@ -842,7 +901,7 @@ test('QA marker never overrides missing/denied consent, GPC, or an invalid GA4 d
       const e=environment({search,initialConsent});e.window.testAPI.attachGlobalTracking();
       if(initialConsent!==null)e.document.dispatchEvent({type:'DOMContentLoaded'});
       e.click('https://www.amazon.com/dp/B0GN81JP9R');
-      assert.equal(e.scripts.length,0);assert.equal(e.allEvents().length,0);
+      assert.equal(e.scripts.length,0);assert.equal(e.allEvents().length,0);assert.equal(e.diagnostics.length,0);
     }
     const e=environment({search,gpc:true,initialConsent:'allow'});
     e.document.dispatchEvent({type:'DOMContentLoaded'});e.window.NickRaePrivacy.allow();
@@ -854,7 +913,7 @@ test('QA marker never overrides missing/denied consent, GPC, or an invalid GA4 d
   }
 });
 test('GPC blocks a pending loader and subsequent custom measurement if enabled before activation', () => {
-  const e=environment({search:'?analytics_test=1',autoLoad:false});e.window.NickRaePrivacy.allow();
+  const e=environment({autoLoad:false});e.window.NickRaePrivacy.allow();
   e.window.navigator.globalPrivacyControl=true;e.finishLoading();
   assert.equal(e.commands('config').length,0);assert.equal(e.allEvents().length,0);
   assert.equal(e.window.NickRaeMeasurement.track('flight_hour_calculator_use'),false);
@@ -863,17 +922,21 @@ test('GPC blocks a pending loader and subsequent custom measurement if enabled b
   assert.equal(active.window.NickRaeMeasurement.track('flight_hour_calculator_use'),false);
   assert.equal(active.allEvents().length,1);
 });
-test('QA loading withdrawal and regrant retain labels without an Ads config or duplicate pageview', () => {
-  const e=environment({search:'?analytics_test=1',autoLoad:false});e.window.NickRaePrivacy.allow();
-  e.window.NickRaePrivacy.deny();e.finishLoading();
-  assert.equal(e.commands('config').length,0);assert.equal(e.allEvents().length,0);
-  e.window.NickRaePrivacy.allow();e.window.NickRaePrivacy.allow();
-  assert.equal(e.createdScripts.length,1);assert.deepEqual(e.commands('config').map(x=>x[1]),[TEST_GA4_ID]);
-  assert.equal(e.allEvents().filter(x=>x.name==='page_view').length,1);
-  assert.equal(e.allEvents()[0].params.test_traffic,'yes');
-  assert(e.commands('consent').every(x=>x[2].ad_storage==='denied'&&x[2].ad_user_data==='denied'));
+test('Withdrawing and restoring consent, GPC and cross-tab changes never start Google during QA', () => {
+  const e=environment({search:'?analytics_test=1'});
+  e.window.NickRaePrivacy.allow();
+  e.window.NickRaePrivacy.deny();
+  assert.equal(e.window.NickRaeMeasurement.track('test_after_deny'),false);
+  e.window.NickRaePrivacy.allow();
+  e.window.NickRaePrivacy.allow();
+  e.window.dispatchEvent({type:'storage',key:'nickrae_analytics_consent_v1'});
+  assert(e.window.NickRaeMeasurement.track('amazon_click'));
+  e.window.navigator.globalPrivacyControl=true;
+  assert.equal(e.window.NickRaeMeasurement.track('test_after_gpc'),false);
+  assert.deepEqual(e.diagnostics.map(x=>x.name),['page_view','amazon_click']);
+  assertLocalOnly(e);
 });
-test('QA marker stays out of forwarded links, Kit attribution and storage while approved campaigns survive', () => {
+test('QA marker stays out of forwarded links, Kit attribution and persistent storage while approved campaigns survive', () => {
   const e=environment({search:'?analytics_test=1&'+pplCampaignQuery+'&email=secret%40example.com'});
   const links=attributionLinks(e,['/blog/','/aviation-workbooks/private-pilot/#free-ppl-cards','https://nick-rae.kit.com/899d974875']);
   e.window.testAPI.preservePplAttribution();
@@ -961,20 +1024,22 @@ test('Flight Funded Ko-fi link sends one consented GA4 event while retaining nat
   );
   for (const [search, label] of [['', 'no'], ['?analytics_test=1', 'yes']]) {
     const e = environment({search});
+    const clicks = () => label === 'yes' ? e.diagnostics.filter(x=>x.name!=='page_view') : e.events();
     e.window.location.pathname = '/flight-funded/';
     e.window.testAPI.attachGlobalTracking();
     const click = () => e.click(destination, dataset, 'Support the 500-hour goal on Ko-fi', {
       attributes: {target: '_blank', rel: 'noopener'}
     });
     assert.equal(click().preventCalls, 0);
-    assert.equal(e.events().length, 0);
+    assert.equal(clicks().length, 0);
 
     e.window.NickRaePrivacy.allow();
-    assert.equal(e.events().length, 0, 'Consent does not replay the earlier click');
+    assert.equal(clicks().length, 0, 'Consent does not replay the earlier click');
     assert.equal(click().preventCalls, 0);
-    assert.deepEqual(e.events().map(event => event.name), ['kofi_goal_click']);
-    const {params} = e.events()[0];
-    assert.equal(params.send_to, TEST_GA4_ID);
+    assert.deepEqual(clicks().map(event => event.name), ['kofi_goal_click']);
+    const {params} = clicks()[0];
+    if (label === 'yes') assertLocalOnly(e);
+    else assert.equal(params.send_to, TEST_GA4_ID);
     assert.equal(params.page_path, '/flight-funded/');
     assert.equal(params.destination_host, 'ko-fi.com');
     assert.equal(params.link_url, 'https://ko-fi.com/nickrae/goal');
@@ -1293,6 +1358,7 @@ test('Multi-engine demo opens and sample downloads share the site consent and QA
   assert.ok(!sample.includes('data-event='), 'The sample uses the existing download classifier');
 
   const e = environment({search:'?analytics_test=1'});
+  const diagnostics = () => e.diagnostics.filter(x=>x.name!=='page_view');
   e.window.location.pathname = '/aviation-workbooks/multi-engine/';
   e.window.testAPI.attachGlobalTracking();
   const openBoth = () => {
@@ -1303,14 +1369,14 @@ test('Multi-engine demo opens and sample downloads share the site consent and QA
     {product:'multi_engine_workbook',placement:'zero-sideslip-demo'}, 'Download the sample', {attributes:{download:''}});
   openBoth();
   click();
-  assert.equal(e.events().length, 0);
+  assert.equal(diagnostics().length, 0);
   e.window.NickRaePrivacy.allow();
-  assert.equal(e.events().length, 0, 'Consent does not replay earlier interactions');
+  assert.equal(diagnostics().length, 0, 'Consent does not replay earlier interactions');
   openBoth();
   assert.equal(click().preventCalls, 0);
-  assert.deepEqual(e.events().map(event => event.name), ['zero_sideslip_model_open', 'critical_engine_model_open', 'workbook_sample_download']);
-  for (const event of e.events()) {
-    assert.equal(event.params.send_to, TEST_GA4_ID);
+  assert.deepEqual(diagnostics().map(event => event.name), ['zero_sideslip_model_open', 'critical_engine_model_open', 'workbook_sample_download']);
+  for (const event of diagnostics()) {
+    assert.equal(event.params.send_to, undefined);
     assert.equal(event.params.test_traffic, 'yes');
     assert.equal(event.params.product, 'multi_engine_workbook');
     assert.equal(event.params.placement, event.name === 'critical_engine_model_open' ? 'critical-engine-demo' : 'zero-sideslip-demo');
@@ -1318,7 +1384,8 @@ test('Multi-engine demo opens and sample downloads share the site consent and QA
   e.window.NickRaePrivacy.deny();
   openBoth();
   click();
-  assert.equal(e.events().length, 3);
+  assert.equal(diagnostics().length, 3);
+  assertLocalOnly(e);
 });
 
 test('Actual calculator callback uses shared consent guard and sends no entered values', () => {
