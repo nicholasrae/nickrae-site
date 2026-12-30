@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Vitals for Mac · Open-source menu bar monitor</title>
-  <meta name="description" content="Pin two live readings to your Mac’s menu bar. Download the free Vitals monitoring beta for Apple silicon Macs running macOS 14 or later, or build it from source.">
+  <meta name="description" content="Download Vitals Monitor beta 4 for Apple silicon Macs. Track CPU, memory pressure and more in the menu bar, with an optional Developer View. Free for macOS 14 and later.">
   <link rel="canonical" href="https://nickrae.net/vitals/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vitals for Mac">
-  <meta property="og:description" content="Two live readings in one menu bar item. A free, open-source Mac monitor built with SwiftUI.">
+  <meta property="og:description" content="Vitals Monitor beta 4 explains recent changes in CPU use and memory pressure. Free and open source for Apple silicon Macs.">
   <meta property="og:url" content="https://nickrae.net/vitals/">
-  <meta property="og:image" content="https://nickrae.net/vitals/overview.png">
-  <meta property="og:image:width" content="744">
-  <meta property="og:image:height" content="1074">
-  <meta property="og:image:alt" content="Vitals showing eight system readings with sample data">
+  <meta property="og:image" content="https://nickrae.net/vitals/overview-beta4.png">
+  <meta property="og:image:width" content="672">
+  <meta property="og:image:height" content="1118">
+  <meta property="og:image:alt" content="Vitals Overview highlighting elevated memory pressure and a 1.8 GB increase in swap in five minutes, using sample data">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Vitals for Mac">
-  <meta name="twitter:description" content="A free, open-source menu bar monitor for macOS 14 or later.">
-  <meta name="twitter:image" content="https://nickrae.net/vitals/overview.png">
-  <meta name="twitter:image:alt" content="Vitals showing eight system readings with sample data">
+  <meta name="twitter:description" content="Track CPU and memory pressure from the menu bar with Vitals Monitor beta 4. Free for Apple silicon Macs.">
+  <meta name="twitter:image" content="https://nickrae.net/vitals/overview-beta4.png">
+  <meta name="twitter:image:alt" content="Vitals Overview highlighting elevated memory pressure and a 1.8 GB increase in swap in five minutes, using sample data">
   <meta name="theme-color" content="#080d16">
   <link rel="icon" href="/favicon.ico?v=20261028" sizes="any">
   <link rel="icon" href="/assets/favicon-20261028.svg" type="image/svg+xml">
@@ -32,14 +32,14 @@
     "name": "Vitals",
     "description": "A free menu bar system monitor for macOS 14 or later.",
     "url": "https://nickrae.net/vitals/",
-    "softwareVersion": "1.0.0-beta.3",
+    "softwareVersion": "1.0.0-beta.4",
     "operatingSystem": "macOS 14 or later",
     "processorRequirements": "Apple silicon",
-    "downloadUrl": "https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.3/Vitals-1.0.0-beta.3-arm64.dmg",
+    "downloadUrl": "https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.4/Vitals-1.0.0-beta.4-arm64.dmg",
     "codeRepository": "https://github.com/nicholasrae/Vitals-macOS",
     "programmingLanguage": "Swift",
     "license": "https://opensource.org/license/mit",
-    "image": "https://nickrae.net/vitals/overview.png"
+    "image": "https://nickrae.net/vitals/overview-beta4.png"
   }
   </script>
   <style>
@@ -92,32 +92,32 @@
         <p class="catalog-kicker">Apple silicon · macOS 14 or later</p>
         <h1>Vitals <em>for Mac</em></h1>
         <p class="catalog-intro">Pin two live readings to a single menu bar item. Click to see what’s using your Mac’s resources.</p>
-        <p>Keep CPU and memory in sight while you work, or watch network traffic and battery life on the go. The monitoring-only download shows fan speeds on supported Macs without changing them.</p>
+        <p>Is your Mac running low on memory? Beta 4 shows the pressure macOS reports alongside the percentage used. Expand the Overview summary to see what changed over the last few minutes.</p>
         <div class="catalog-actions">
-          <a class="catalog-primary" href="https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.3/Vitals-1.0.0-beta.3-arm64.dmg" data-product="vitals">Download for Mac <span aria-hidden="true">↓</span></a>
+          <a class="catalog-primary" href="https://github.com/nicholasrae/Vitals-macOS/releases/download/v1.0.0-beta.4/Vitals-1.0.0-beta.4-arm64.dmg" data-product="vitals">Download for Mac <span aria-hidden="true">↓</span></a>
           <a href="https://github.com/nicholasrae/Vitals-macOS" data-product="vitals">Source on GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="retailer-note">Free · 1.0.0-beta.3 · Signed and notarized app · <a href="#build">How to install</a></p>
+        <p class="retailer-note">Free · 1.0.0 beta 4 · Signed and notarized app · <a href="#build">How to install</a></p>
       </div>
       <figure>
-        <img src="/vitals/overview.png" width="744" height="1074" fetchpriority="high" alt="Vitals Overview showing CPU, GPU, memory, disk, network, battery, sensors and Bluetooth.">
+        <img src="/vitals/overview-beta4.png" width="672" height="1118" fetchpriority="high" alt="Vitals Overview highlights elevated memory pressure above eight readings. Swap grew by 1.8 GB in about five minutes.">
         <figcaption>Overview with sample readings</figcaption>
       </figure>
     </header>
 
     <section class="catalog-section vitals-feature" aria-labelledby="details">
       <div>
-        <p class="catalog-kicker">Inside the monitor</p>
-        <div class="section-heading"><h2 id="details">Follow a CPU spike</h2></div>
-        <p>Open CPU to compare the current load with recent peaks, check individual cores and see the five busiest processes. Vitals only requests process lists while CPU or Memory details are open.</p>
-        <h3>Choose what to watch</h3>
-        <p>Explore up to eight modules, from disk activity to Bluetooth battery levels. Pin two favorites or give each module its own menu bar item. Readings vary by Mac model.</p>
+        <p class="catalog-kicker">Optional Developer View</p>
+        <div class="section-heading"><h2 id="details">See which tools are busy</h2></div>
+        <p>Running a build or a local model? Open the terminal tab to compare recent CPU use and resident memory across tools like Swift, Xcode and Ollama. Expand a group to see which process names matched.</p>
+        <h3>Turn on Developer View</h3>
+        <p>In <strong>Settings → Menu Bar</strong>, choose <strong>One combined item</strong> and enable <strong>Show Developer View</strong>. It’s off by default. Use the grid icon to return to Overview.</p>
         <h3>Monitor offline</h3>
-        <p>The app processes readings on your Mac and keeps recent samples in memory. It runs without an account and has no analytics or ads.</p>
+        <p>Readings stay on your Mac. Vitals checks process lists only while CPU, Memory or Developer View is open. There’s no account, tracking or advertising.</p>
       </div>
       <figure>
-        <img src="/vitals/cpu.png" width="744" height="1318" loading="lazy" alt="CPU history with a 73 percent peak, activity across twelve cores and five processes.">
-        <figcaption>CPU detail with sample data</figcaption>
+        <img src="/vitals/developer-beta4.png" width="672" height="1178" loading="lazy" alt="Developer View groups two Swift processes and compares their CPU and memory use with Simulator, Xcode and Ollama.">
+        <figcaption>Developer View with sample readings</figcaption>
       </figure>
     </section>
 
@@ -126,8 +126,8 @@
       <div class="resource-grid">
         <article>
           <h3>Install the download</h3>
-          <p>Open the DMG and drag <strong>Vitals Monitor</strong> to Applications. Open it from there. A small window opens, and your readings appear in the menu bar. The app has no Dock icon.</p>
-          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS/releases/tag/v1.0.0-beta.3" data-product="vitals">Release notes <span aria-hidden="true">↗</span></a>
+          <p>Quit any older copy of Vitals Monitor. Open the DMG, drag <strong>Vitals Monitor</strong> to Applications, eject the disk and launch the app. It runs in the menu bar and leaves fan control to macOS.</p>
+          <a class="catalog-link" href="https://github.com/nicholasrae/Vitals-macOS/releases/tag/v1.0.0-beta.4" data-product="vitals">Release notes and checksum <span aria-hidden="true">↗</span></a>
         </article>
         <article>
           <h3>Build from source</h3>
