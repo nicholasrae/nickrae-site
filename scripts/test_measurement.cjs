@@ -985,6 +985,22 @@ test('Allow loads once and strips URL/referrer query and fragment', () => {
   assert.equal(views[0].params.send_to,TEST_GA4_ID);
   assert.equal(views[0].params.page_location,'https://nickrae.net/aviation-workbooks/private-pilot/');
 });
+test('IFR article keeps the free pack first and tracks the Instrument sample separately', () => {
+  const page = '/blog/ifr-oral-exam-scenarios.html';
+  const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+  const links = html.match(/<a\b[^>]*data-placement="ifr-blog-hero"[^>]*>/g);
+  assert.equal(links.length, 2);
+  const hrefs = links.map(tag => new URL(tag.match(/href="([^"]+)"/)[1], 'https://nickrae.net' + page).href);
+  assert.deepEqual(hrefs, ['https://nickrae.net/ifr-scenario-pack/', 'https://nickrae.net/aviation-workbooks/instrument-rating/#preview']);
+  const data = Object.fromEntries(Array.from(links[1].matchAll(/data-(event|product|placement)="([^"]+)"/g), ([, k, v]) => [k, v]));
+  const e = environment();
+  e.window.location.pathname = page;
+  e.window.testAPI.attachGlobalTracking();
+  e.window.NickRaePrivacy.allow();
+  e.click(hrefs[1], data);
+  assert.deepEqual(e.events().map(x => [x.name, x.params.product, x.params.placement]),
+    [['workbook_preview_click', 'instrument_workbook', 'ifr-blog-hero']]);
+});
 test('Home and detail readers keep the night follow-up separate from full samples', () => {
   const root = path.resolve(__dirname, '..');
   for (const [page, prefix] of [['/', 'home'], ['/aviation-workbooks/private-pilot/', 'workbook']]) {
