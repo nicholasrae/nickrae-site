@@ -57,11 +57,26 @@
   [data-page="aviation-workbooks"] .hero { padding-block: 2.4rem; }
 }
 
+/* When enlarged type crowds the title, put the cover below it. */
+[data-page$="-workbook"] :is(h1, h2, h3) { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 720px) {
+  .book-hero .container { container: book-intro / inline-size; }
+  @container book-intro (max-width: 17rem) {
+    .book-hero .hero-grid { grid-template-columns: minmax(0,1fr); }
+    .book-hero .hero-visual { grid-area: 2 / 1; width: min(60%, 12rem); margin: 1rem auto 0; }
+  }
+}
+
 /* The sample ends where readers can choose the matching edition. */
 .sample-formats {
   display: flex; align-items: center; gap: 1rem; width: fit-content;
   margin-top: 1.75rem; padding-block: 1.25rem .25rem; border-top: 1px solid var(--border);
   color: var(--text); font: 400 1.4rem/1.16 var(--nr-display); text-decoration: none;
+}
+.sample-formats > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .sample-formats { flex-wrap: wrap; }
+  .sample-formats > span { flex: 1 1 11rem; }
 }
 .sample-formats img { flex: none; object-fit: contain; }
 .sample-formats strong { display: block; margin-top: .35rem; color: var(--nr-gold); font: 550 .9375rem/1.45 var(--nr-sans); }

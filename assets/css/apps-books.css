@@ -68,7 +68,7 @@ a:hover { text-decoration-thickness: 2px; }
 .catalog-hero h1 em { color: var(--catalog-gold); }
 .catalog-hero:has(.catalog-jump) h1 { margin: 0 0 .4rem; }
 .catalog-mission { margin: 0 0 1.5rem; line-height: 1.5; text-wrap: balance; color: #dae0df; }
-.catalog-mission a { white-space: nowrap; color: var(--catalog-link); text-underline-offset: .22em; }
+.catalog-mission a { color: var(--catalog-link); text-underline-offset: .22em; }
 .catalog-intro { max-width: 44ch; margin: 1rem 0 0; font-size: clamp(1.02rem, 1.7vw, 1.2rem); }
 .catalog-hero:has(.catalog-jump) {
   display: grid;
@@ -324,3 +324,6 @@ a:hover { text-decoration-thickness: 2px; }
   .app-card:hover .app-mark,.book-card:hover img {scale:1.055}
  }
 }
+
+/* Keep the catalog and its action links readable with enlarged type. */
+[data-page="apps-books"] { overflow-wrap: anywhere; }
