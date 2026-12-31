@@ -385,6 +385,11 @@ class Audit:
                      and a.attrs.get("data-product") == product.get("product")]
             if links != [f"https://www.amazon.com/dp/{product.get('pb')}"]:
                 self.error(home.relative, f"incorrect shelf paperback for {product.get('slug')}")
+            kindle = [a.attrs.get("href") for a in home.anchors
+                      if a.attrs.get("data-placement") == "home-finder-kindle"
+                      and a.attrs.get("data-product") == product.get("product") + "_kindle"]
+            if kindle != [f"https://www.amazon.com/dp/{product.get('kindle')}"]:
+                self.error(home.relative, f"incorrect shelf Kindle edition for {product.get('slug')}")
             detail = self.pages.get(self.root / "aviation-workbooks" / product.get("slug", "") / "index.html")
             if detail:
                 check_reader(detail)
@@ -661,16 +666,21 @@ class Audit:
         if set(other_ids) != expected_other or len(other_ids) != len(expected_other):
             self.error(catalog.relative, "keep all seven puzzle books and the field guide in Apps & Books")
 
-        # The homepage highlights three aviation projects. The full catalog lives on Apps & Books.
+        # Check the app feature separately from the two puzzle books.
         featured = [(a.attrs.get("href"), a.attrs.get("data-product"), a.attrs.get("data-placement"))
                     for a in home.anchors if a.section_id == "labs"]
         if featured != [
-            ("/apps-books/#flight-stories", "flight_stories", "home-apps"),
             ("/the-missing-logbook-collection/", "missing_logbook_collection", "home-puzzles"),
             ("/apps-books/#aviation-word-search", "aviation_word_search", "home-puzzles"),
             ("/apps-books/", None, None),
         ]:
-            self.error(home.relative, "check the three aviation features, their tracking and the full catalog link")
+            self.error(home.relative, "check both puzzles, their tracking and the full catalog link")
+        app_links = {(a.attrs.get("href"), a.attrs.get("data-placement")) for a in home.anchors
+                     if a.section_id == "flight-stories" and a.attrs.get("data-product") == "flight_stories"}
+        if app_links != {("/apps-books/#flight-stories", "home-apps"),
+                         ("https://apps.apple.com/us/app/flight-stories/id6818369140", "home-app-store"),
+                         ("https://flightstories.app/", "home-app-demo")}:
+            self.error(home.relative, "check the Flight Stories catalog, App Store and demo links")
         journal = next((a.text for a in home.anchors if a.attrs.get("href") == "/apps-books/#flight-stories"), "")
         if not all(term in journal for term in ("Free", "Pro", "$4.99")) or "TestFlight" in journal:
             self.error(home.relative, "show Flight Stories free access and the Pro price on the homepage")
@@ -678,8 +688,11 @@ class Audit:
         if sorted(photos) != ["/assets/home/nick-in-flight-1120.webp", "/assets/home/nick-pensacola-1440.webp",
                              "/assets/home/over-water-1200.webp"]:
             self.error(home.relative, "each personal flight photo must appear once")
-        if [" ".join(n.text.split()) for n in home.tags("h1")] != ["Talk through your checkride."]:
-            self.error(home.relative, "keep a single checkride headline")
+        if [" ".join(n.text.split()) for n in home.tags("h1")] != ["I finally started flying at 44."]:
+            self.error(home.relative, "keep a single flying-at-44 headline")
+        if not any(a.attrs.get("href") == "#practice" and a.attrs.get("data-placement") == "home-practice"
+                   and "free question" in a.text.lower() for a in home.anchors):
+            self.error(home.relative, "keep the tracked free question link")
         videos = [a for a in home.anchors if a.attrs.get("href", "").startswith("https://www.youtube.com/shorts/")]
         if len(videos) != 3 or not all(a.attrs.get("data-placement") == "watch-learn" for a in videos):
             self.error(home.relative, "keep all three tracked video questions")

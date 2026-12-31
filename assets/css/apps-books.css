@@ -121,7 +121,7 @@ a:hover { text-decoration-thickness: 2px; }
   text-decoration: none;
 }
 .catalog-index a:hover span:first-child { text-decoration: underline; }
-.index-count { color: var(--catalog-gold); font-size: .76em; font-variant-numeric: tabular-nums; }
+.index-count { color: var(--catalog-gold); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 
 .catalog-section {
   padding-block: 42px 56px;
@@ -286,10 +286,12 @@ a:hover { text-decoration-thickness: 2px; }
   .catalog-wrap h3 { font-size: 1.625rem; }
   .app-card p:not(.format-label, .app-tagline) { font-size: .94rem; }
 }
+/* Keep the five destinations in two balanced rows on phones. */
+@media (max-width: 35rem) {
+  .catalog-index { max-width: 21rem; column-gap: clamp(.625rem, 4vw, 1rem); }
+}
 @media (max-width: 380px) {
   .catalog-hero h1 { font-size: 2.45rem; }
-  .catalog-index { gap: 0 12px; }
-  .catalog-index a { font-size: .81rem; }
   .book-card { grid-template-columns: 76px minmax(0, 1fr); }
   .catalog-actions { gap: 8px; }
 }

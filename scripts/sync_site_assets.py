@@ -20,12 +20,11 @@ def header_for(path, template):
     if path == "index.html":
         return template
     header = template.replace(' aria-current="page"', '')
-    # Only the homepage has an on-page workbook shelf.
-    header = header.replace('<a class="mobile-apps" href="#workbooks">Workbooks</a>',
-                            '<a class="mobile-apps" href="/apps-books/">Apps &amp; Books</a>')
-    header = header.replace('href="#workbooks" data-product="aviation_workbooks" data-placement="home-nav"',
-                            'href="/aviation-workbooks/"')
-    header = header.replace('href="#connect"', 'href="/#connect"')
+    # The logo and menu control are shared. Secondary pages link to the full
+    # catalog rather than using the homepage's in-page story and app anchors.
+    begin = header.index('    <a class="quick-practice"')
+    end = header.rindex('  </div>')
+    header = header[:begin] + (ROOT / "scripts/section-links.inc").read_text() + header[end:]
     active = path.split('/')[0]
     if active in {"vitals", "walk-through-the-gospels", "illuminating-the-word", "the-missing-logbook-collection"}:
         active = 'apps-books'
@@ -49,6 +48,7 @@ def main():
     for item in re.findall(r'<li class="volume".*?</li>', home, re.S):
         path, label = re.search(r'<a class="book" href="/([^"]+)"[^>]*>([^<]+)</a>', item).groups()
         excerpt = re.search(r'<template>(.*?)</template>', item, re.S).group(1)
+        excerpt = excerpt.replace("home-reader-", "workbook-reader-").replace(f'href="/{path}#night-flight"', 'href="#night-flight"')
         excerpts[path + 'index.html'] = f'<template id="workbook-excerpt" data-label="{label}">{excerpt}</template>'
     marker = re.compile(r'<!-- Workbook preview -->.*?<!-- End workbook preview -->', re.S)
     files = subprocess.check_output(['git', 'ls-files', '-z', '*.html'], cwd=ROOT).decode().split('\0')[:-1]

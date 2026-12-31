@@ -6,45 +6,18 @@
   const reader = document.getElementById('reader');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Each shelf scrolls independently. Only the workbook shelf opens the reader.
-  for (const controls of document.querySelectorAll('.rail-controls')) {
-    const previous = controls.querySelector('[data-step="-1"]');
-    const next = controls.querySelector('[data-step="1"]');
-    const shelf = document.getElementById(next.getAttribute('aria-controls'));
-    if (!shelf || shelf.children.length < 2) continue;
-
-    function limits() {
-      previous.disabled = shelf.scrollLeft < 2;
-      next.disabled = shelf.scrollLeft >= shelf.scrollWidth - shelf.clientWidth - 2;
-    }
-
-    controls.addEventListener('click', event => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      const stride = shelf.children[1].offsetLeft - shelf.children[0].offsetLeft;
-      shelf.scrollBy({left: Number(button.dataset.step) * stride, behavior: reduced.matches ? 'instant' : 'smooth'});
-    });
-    // A partly visible cover can satisfy scroll snapping while its title
-    // is still offscreen. Keep the entire focused item within the shelf.
-    shelf.addEventListener('focusin', event => {
-      const item = event.target.closest('li');
-      if (!item || !event.target.matches(':focus-visible')) return;
-      const bounds = shelf.getBoundingClientRect();
-      const rect = item.getBoundingClientRect();
-      if (rect.left < bounds.left || rect.right > bounds.right) {
-        shelf.scrollBy({left: rect.left - shelf.firstElementChild.getBoundingClientRect().left - shelf.scrollLeft, behavior:'instant'});
-      }
-    });
-    controls.hidden = false;
-    shelf.addEventListener('scroll', limits, {passive: true});
-    if ('ResizeObserver' in window) {
-      const sizes = new ResizeObserver(limits);
-      sizes.observe(shelf);
-      sizes.observe(shelf.children[0]);
-    } else {
-      window.addEventListener('resize', limits);
-    }
-    limits();
+  // Open the day calculation for context. The night answer stays a separate choice.
+  const night = document.getElementById('night-flight');
+  function showNightQuestion() {
+    if (!night || location.hash !== '#night-flight') return;
+    night.closest('details').open = true;
+    night.nextElementSibling.open = false;
+    night.focus({preventScroll: true});
+    night.scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+  if (night) {
+    showNightQuestion();
+    window.addEventListener('hashchange', showNightQuestion);
   }
 
   if (!reader || typeof reader.showModal !== 'function') return;
@@ -60,10 +33,9 @@
   const book = find('[data-placement$="-reader-book"]');
   const amazon = find('[data-placement$="-reader-amazon"]');
   const narrow = matchMedia('(max-width: 800px)');
-  const paperbacks = new Map(Array.from(document.querySelectorAll('.direct-products a'), a => [a.dataset.product, a]));
   const books = volumes.map(volume => {
     const detail = volume.querySelector('.book');
-    const paperback = paperbacks.get(detail.dataset.product);
+    const paperback = volume.querySelector('.direct-products a');
     return {
       link: volume.querySelector('.peek'), excerpt: volume.querySelector('template'),
       label: detail.textContent, title: detail.getAttribute('aria-label'),
@@ -100,6 +72,7 @@
   const clamp = value => Math.max(0, Math.min(value, 1));
   const moving = () => !reduced.matches && !plain;
   function rest() {
+    const changed = toggle.getAttribute('aria-expanded') !== String(!!shown);
     cancelAnimationFrame(animation);
     animation = 0;
     fraction = shown;
@@ -107,19 +80,31 @@
     page.classList.remove('turn', 'drag');
     for (const el of [front, reverse, answer]) el.removeAttribute('style');
     page.classList.toggle('answered', !!shown);
+    if ((!shown && answer.contains(document.activeElement)) || (shown && narrow.matches && front.contains(document.activeElement))) {
+      toggle.focus({preventScroll: true});
+    }
     front.setAttribute('aria-hidden', String(!!shown && narrow.matches));
     answer.setAttribute('aria-hidden', String(!shown));
+    answer.inert = !shown;
     toggle.setAttribute('aria-expanded', String(!!shown));
     toggle.querySelector('span').textContent = shown ? 'Back to question' : 'Turn for answer';
     motion.hidden = reduced.matches;
     motion.textContent = plain ? 'Enable motion' : 'Disable motion';
     if (reader.open) {
-      const passage = shown ? answer : front;
-      find('[role=status]').textContent = books[current].label + '. ' + passage.querySelector('.passage').innerText;
+      const passage = (shown ? answer : front).querySelector('.passage');
+      // In large type the turn control can sit a screen below the first line.
+      if (changed && reader.scrollTop && passage.getBoundingClientRect().top < find('.reader-bar').getBoundingClientRect().bottom) {
+        passage.tabIndex = -1;
+        passage.focus({preventScroll: true});
+        passage.scrollIntoView({block: 'start', behavior: 'instant'});
+      } else {
+        find('[role=status]').textContent = books[current].label + '. ' + passage.innerText;
+      }
     }
   }
 
   function select(index) {
+    if (answer.contains(document.activeElement)) toggle.focus({preventScroll: true});
     current = (index + books.length) % books.length;
     const {link, excerpt, label, title, details, paperback} = books[current];
     selector.selectedIndex = current;
@@ -139,7 +124,7 @@
     if (prompt) passage.append(prompt);
     reverse.querySelector('.passage').replaceChildren(...Array.from(passage.children, el => el.cloneNode(true)));
     for (const line of page.querySelectorAll('.running span')) line.textContent = label;
-    find('.explanation').replaceChildren(text.querySelector('.sample-answer p'));
+    find('.explanation').replaceChildren(...text.querySelectorAll('.sample-answer p, .night-link'));
     find('.facts').replaceChildren(text.querySelector('.print-facts'), text.querySelector('.book-scope'));
 
     // Reuse the existing sample, product and edition links, including attribution.
@@ -242,15 +227,23 @@
     const button = event.target.closest('button[data-step]');
     if (button) select(current + Number(button.dataset.step));
     const target = event.target.closest('a');
-    jumping = !rail && (target === sample || target === book) && !event.metaKey && !event.ctrlKey;
+    const followUp = target?.classList.contains('night-link');
+    jumping = !rail && (target === sample || target === book || followUp) && !event.metaKey && !event.ctrlKey && !event.shiftKey;
     if (event.target === reader || event.target.closest('.close') || jumping) reader.close();
+    if (jumping && followUp) showNightQuestion();
   });
   reader.addEventListener('keydown', event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     // Safari may skip links and buttons entirely with limited keyboard access.
     if (event.key === 'Tab') {
-      const stops = Array.from(reader.querySelectorAll('button, select, a[href]')).filter(el => el.getClientRects().length);
+      const stops = Array.from(reader.querySelectorAll('button, select, a[href]')).filter(el => !el.closest('[inert]') && el.getClientRects().length);
       const direction = event.shiftKey ? -1 : 1;
+      if (event.target.matches('.passage')) {
+        event.preventDefault();
+        const next = answer.querySelector('a');
+        (event.shiftKey ? find('.close') : shown && next ? next : toggle).focus();
+        return;
+      }
       const index = stops.indexOf(document.activeElement);
       event.preventDefault();
       stops[(index + direction + stops.length) % stops.length].focus();
@@ -272,6 +265,7 @@
 
   // Keep vertical scrolling, pinch zoom and browser edge gestures native.
   page.addEventListener('pointerdown', event => {
+    if (event.target.closest('a')) return;
     if (!event.isPrimary) { rest(); return; }
     if (event.button || animation || event.clientX < 25 || event.clientX > innerWidth-25) return;
     const box = page.getBoundingClientRect(), width = box.width / (narrow.matches ? 1 : 2);

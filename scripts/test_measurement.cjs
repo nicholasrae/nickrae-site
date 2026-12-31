@@ -985,6 +985,42 @@ test('Allow loads once and strips URL/referrer query and fragment', () => {
   assert.equal(views[0].params.send_to,TEST_GA4_ID);
   assert.equal(views[0].params.page_location,'https://nickrae.net/aviation-workbooks/private-pilot/');
 });
+test('Home and detail readers keep the night follow-up separate from full samples', () => {
+  const root = path.resolve(__dirname, '..');
+  for (const [page, prefix] of [['/', 'home'], ['/aviation-workbooks/private-pilot/', 'workbook']]) {
+    const html = fs.readFileSync(path.join(root, page, 'index.html'), 'utf8');
+    const tags = html.match(/<a\b[^>]+>/g);
+    const night = tags.filter(tag => tag.includes('class="night-link"'));
+    const sample = tags.filter(tag => tag.includes('data-placement="' + prefix + '-reader-sample"'));
+    assert.equal(night.length, 1);
+    assert.equal(sample.length, 1);
+    const data = tag => Object.fromEntries(Array.from(tag.matchAll(/data-(event|placement|product)="([^"]+)"/g), ([, k, v]) => [k,v]));
+    const followUp = {href:night[0].match(/href="([^"]+)"/)[1], dataset:data(night[0])};
+    const target = 'https://nickrae.net/aviation-workbooks/private-pilot/';
+    assert.equal(new URL(followUp.href, 'https://nickrae.net' + page).href, target + '#night-flight');
+    const expected = [['workbook_night_question_click', prefix + '-reader-night'], ['workbook_preview_click', prefix + '-reader-sample']];
+    for (const qa of [false, true]) {
+      const e = environment({search:qa ? '?analytics_test=1' : ''});
+      e.window.location.pathname = page;
+      e.window.testAPI.attachGlobalTracking();
+      const exercise = () => {
+        e.click(followUp.href, followUp.dataset);
+        e.click(target + '#preview', {...data(sample[0]), product:'ppl_workbook'});
+      };
+      const results = () => qa ? e.diagnostics.filter(x => x.name !== 'page_view') : e.events();
+      exercise();
+      e.window.NickRaePrivacy.allow();
+      assert.equal(results().length, 0, 'Consent cannot replay earlier reader clicks');
+      exercise();
+      assert.deepEqual(results().map(x => [x.name, x.params.placement]), expected);
+      for (const event of results()) {
+        assert.equal(event.params.product, 'ppl_workbook');
+        assert.equal(event.params.send_to, qa ? undefined : TEST_GA4_ID);
+      }
+      if (qa) assert.equal(e.allEvents().length, 0);
+    }
+  }
+});
 test('One event per CTA click, including previously untagged previews and products', () => {
   const e = environment();e.window.testAPI.attachGlobalTracking();e.window.NickRaePrivacy.allow();
   const rows = [

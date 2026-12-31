@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/workbook-pages.css?v=74c16205ef79">
 
 
-<link rel="stylesheet" href="/assets/ppl-signup.css?v=ee549e3c3452">
+<link rel="stylesheet" href="/assets/ppl-signup.css?v=b2c3165d24a6">
 <style>
 .ppl-card-layout { display: grid; gap: 1.5rem; align-items: start; margin: auto; max-width: 42rem; }
 #free-ppl-cards { scroll-margin-top: 0; }
@@ -123,8 +123,8 @@
 <link rel="stylesheet" href="/assets/site-header.css?v=7ba8c675d3ab">
 <link rel="stylesheet" href="/assets/navigation.css?v=b92055c14466">
 <link rel="stylesheet" href="/assets/css/collection.css?v=f760809424ea">
-<link rel="stylesheet" href="/assets/css/workbook-reader.css?v=3d79b66bf187">
-<script src="/assets/workbook-browser.js?v=4dae24c1f168" defer></script>
+<link rel="stylesheet" href="/assets/css/workbook-reader.css?v=b127dce08c01">
+<script src="/assets/workbook-browser.js?v=99b0222609bd" defer></script>
 <link rel="stylesheet" href="/assets/css/workbook-exercises.css?v=4f4236835817">
 </head>
 <body data-page="private-pilot-workbook">
@@ -194,7 +194,7 @@
           <p class="eyebrow">Workbook answer · page 164</p>
           <div class="key-text">
             <p><strong>C) 42 minutes.</strong> At 100 knots, 30 NM takes 0.3 hour (18 minutes). At 8 GPH you use 2.4 gallons, leaving 5.6 gallons.</p>
-            <p>5.6 ÷ 8 = 0.7 hour, or 42 minutes. That exceeds the 30-minute day planning minimum but falls short of 45 minutes at night. Section 91.151 sets fuel requirements before departure. Reassess actual conditions and allow a safety margin in flight.</p>
+            <p>5.6 ÷ 8 = 0.7 hour, or 42 minutes. That exceeds the 30-minute day planning minimum. Section 91.151 sets fuel requirements before departure. Reassess actual conditions and allow a safety margin in flight.</p>
           </div>
           <details class="sample-details">
             <summary>View the printed answer on page 164</summary>
@@ -202,7 +202,7 @@
           </details>
           <div class="oral">
             <p class="eyebrow">Extra oral practice</p>
-            <h3>If you planned this leg at night, would 42 minutes cover the minimum?</h3>
+            <h3 id="night-flight" tabindex="-1">If you planned this leg at night, would 42 minutes cover the minimum?</h3>
             <details class="sample-details">
               <summary>Check your reasoning</summary>
               <p>No. You would be 3 minutes short. Before departure, account for wind and forecast weather. For VFR in an airplane, plan enough fuel to reach the first intended landing and then fly at normal cruise for at least 30 minutes by day or 45 minutes at night.</p>
@@ -271,6 +271,7 @@
             <details class="sample-answer">
               <summary><span class="when-closed">Show answer</span><span class="when-open">Hide answer</span></summary>
               <p><strong>42 minutes.</strong> The diversion takes 18 minutes and burns 2.4 gallons. That leaves 5.6 gallons. At 8 GPH, you have 0.7 hour of cruise fuel left.</p>
+              <a class="night-link" href="#night-flight" data-event="workbook_night_question_click" data-product="ppl_workbook" data-placement="workbook-reader-night"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>Try this flight at night</a>
             </details>
           </template>
 <dialog id="reader" aria-labelledby="reader-name">

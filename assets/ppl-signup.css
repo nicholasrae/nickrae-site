@@ -40,7 +40,8 @@
 #free-ppl-cards .formkit-form .formkit-input {
   min-height: 46px;
   font-size: max(16px, 1rem) !important;
-  border-color: #958d7b !important;
+  border-color: #847b69 !important;
+  transition: none !important;
   background-color: #fffdf8 !important;
   color: #25364a !important;
 }

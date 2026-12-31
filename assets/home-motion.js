@@ -24,7 +24,7 @@
 // A visitor can browse the original photographs without leaving the story.
 (() => {
  const frame=document.querySelector('.training-frame');
- const photos=['.training-frame img','.scene','.fund img'].map(s=>document.querySelector(s));
+ const photos=['.scene','.training-frame img','.fund img'].map(s=>document.querySelector(s));
  if(!frame || photos.some(p=>!p) || !window.HTMLDialogElement) return;
  const launch=document.createElement('button');
  launch.type='button';
@@ -60,7 +60,7 @@
   img.onerror=()=>{if(revision===id)viewer.querySelector('[role=status]').textContent='Photo unavailable'};
   img.src=photos[n].src;
  }
- launch.onclick=()=>{index=0;viewer.showModal();show(0)};
+ launch.onclick=()=>{index=1;viewer.showModal();show(0)};
  prev.onclick=()=>show(-1);
  next.onclick=()=>show(1);
  close.onclick=()=>viewer.close();
