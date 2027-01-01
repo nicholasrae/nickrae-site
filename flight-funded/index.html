@@ -116,7 +116,7 @@
   .log-scale strong { color: var(--ink); }
   .estimate { margin-top: 1.45rem; border-top: 1px solid var(--hairline); padding-top: 1.15rem; font-size: 1rem; line-height: 1.5; }
   .estimate strong { color: var(--bronze); }
-  .ledger { background: var(--paper); color: var(--ink); padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .ledger { background: var(--paper); color: var(--ink); padding-block: clamp(2.5rem, 5vw, 4rem) 1rem; }
   .ledger a, .ledger .kicker, .sales th[scope="col"], .hours-label { color: var(--bronze); }
   .ledger h2 { margin: .85rem 0 1.6rem; }
   .sales { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 6%; align-items: center; }
@@ -140,6 +140,26 @@
   summary::marker { color: var(--bronze); }
   .history-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding: .25rem 0 1.65rem; }
   .history-grid p { margin-top: .7rem; color: #344854; font-size: .95rem; }
+
+  .app-earnings { background: var(--paper); color: var(--ink); padding-bottom: clamp(2.1rem, 5vw, 4rem); }
+  .app-earnings .container { border-top: 1px solid var(--hairline); padding-top: clamp(2rem, 4vw, 3.4rem); }
+  .app-earnings .kicker, .app-earnings a { color: var(--bronze); }
+
+  .app-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.6rem; }
+  .app-heading img { width: clamp(3.25rem, 6vw, 4.75rem); height: auto; border-radius: 22%; }
+  .app-heading h2 { margin: .45rem 0 0; }
+  .app-earnings .month { border-block: 1px solid var(--hairline); padding-block: .8rem; margin: 1.15rem 0; grid-template-columns: .7fr 1fr 1.45fr; }
+  .app-earnings .month dt { color: var(--bronze); }
+  .app-earnings .month dd { margin-top: .2rem; }
+  .app-earnings a { display: block; width: fit-content; padding-top: .35rem; }
+  .app-earnings .quantity { white-space: nowrap; }
+  @media (max-width: 780px) {
+    .app-heading { gap: .75rem; margin-bottom: 1rem; }
+    .app-heading h2 { font-size: clamp(1.45rem, 6.8vw, 2rem); margin-bottom: 0; }
+    .app-heading .kicker { font-size: .8rem; gap: .35rem; }
+    .app-heading time { padding-left: .35rem; }
+    .app-earnings .month dt { line-height: 1.35; }
+  }
 
   .updates-section { padding-block: clamp(2.75rem, 5vw, 5rem); --hairline: #dbe5ed36; }
   .updates-section h2 { margin: 0 0 .65rem; }
@@ -191,7 +211,7 @@
     .actions .primary { padding: .7rem .8rem; }
     .actions a { font-size: .9rem; }
     .log-scale { font-size: .83rem; }
-    .ledger { padding-block: 2.1rem; }
+    .ledger { padding-top: 2.1rem; }
     .ledger h2 { margin-bottom: 1.2rem; }
     .sales, .history-grid, .reading ul, .update-row { grid-template-columns: minmax(0, 1fr); }
     .sales { gap: 1.4rem; }
@@ -325,6 +345,34 @@
           </div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="app-earnings" id="app-store-earnings" aria-labelledby="app-title">
+    <div class="container">
+      <div class="app-heading">
+        <img src="/assets/apps-books/referee-play-clock-icon.png" width="128" height="128" alt="">
+        <div>
+          <p class="kicker">App Store earnings <time datetime="2026-12">December 2026</time></p>
+          <h2 id="app-title">Referee Play Clock</h2>
+        </div>
+      </div>
+      <div class="sales">
+        <div>
+          <p>I referee football, so I built an Apple Watch app that taps my wrist as the play clock runs down. <a href="https://apps.apple.com/us/app/referee-play-clock/id6833305858" data-product="referee_play_clock">View on the App Store</a></p>
+          <dl class="month">
+            <div><dt>Units sold</dt><dd>5</dd></div>
+            <div><dt>Gross sales</dt><dd>$14.95</dd></div>
+            <div><dt>Estimated proceeds</dt><dd>$12.70</dd></div>
+          </dl>
+          <p class="fine-print">Apple estimates my share after its commission and any applicable taxes. I keep these earnings separate from my book royalties.</p>
+        </div>
+        <div class="equivalent">
+          <p class="hours-label">Rental time from app sales</p>
+          <p class="quantity">3 <span>min</span> 49 <span>sec</span></p>
+          <p>At my $200 hourly rental rate, $12.70 could cover almost four minutes in the airplane.</p>
+        </div>
+      </div>
     </div>
   </section>
 
