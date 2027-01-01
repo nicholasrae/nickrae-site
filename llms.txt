@@ -2,7 +2,7 @@
 
 > Commercial pilot and aviation workbook author based in California. Publishing FAA-aligned pilot study workbooks on Amazon KDP while building side income to fund flight hours toward a flying career.
 
-Flight Funded figures for December 30, 2026 reflect a partial day. KDP was checked between 10:01 and 10:19 a.m. Pacific and U.S. Amazon Ads at 10:19 a.m. Pacific. Historical flight-hour and revenue figures below retain their stated source dates.
+Flight Funded figures run through December 31, 2026 and were checked January 1, 2027. KDP lists 13 records for 12 distinct books because Aviation Word Search has two editions. Both editions’ sales count. The reporting periods overlap.
 
 ## About
 
@@ -14,7 +14,7 @@ Nick Rae is a Central California commercial pilot with airplane single-engine la
 - [About Nick Rae](https://nickrae.net/about/) — commercial airplane single- and multi-engine land pilot with instrument rating; workbook-author background and dated Flight Funded context
 - [Blog](https://nickrae.net/blog/)
 - [Flight Resume](https://nickrae.net/Nicholas_Rae_Flight_Resume.pdf) — one-page flight résumé dated December 10, 2026 with 393.1 TT, 274.6 PIC, 311.7 C172, and 221.6 C172 PIC
-- [Flight Funded](https://nickrae.net/flight-funded/) — The Dec 30, 2026 KDP report covers all 13 titles. December to date had 33 paid copies and $289.77 in estimated royalties, 2026 to date had 267 and $2,405.27, and lifetime had 285 and $2,433.83. Estimates include Kindle Unlimited income in USD. U.S. Amazon ad spend for December 1–30 was $168.97, reported separately from royalties. The Dec 10 flight log shows 393.1 hours, leaving 106.9 to reach 500. At $200 per hour, lifetime royalties before expenses are equivalent to about 12.2 hours or 11.4% of the estimated $21,380 remaining cost.
+- [Flight Funded](https://nickrae.net/flight-funded/) — KDP processed 34 paid copies in December 2026. Sales royalties of $298.95 plus an estimated $2.18 for 383 Kindle Unlimited pages total $301.13. The reading rate is provisional. After $171.53 in U.S. Amazon ads, $129.60 before other costs could cover about 39 minutes of rental at $200 per hour. For calendar 2026, KDP processed 268 paid copies with $2,416.63 in estimated royalties. Lifetime through December 31 was 286 paid copies and $2,445.19. Both estimates include Kindle Unlimited income. That lifetime estimate before expenses was equivalent to 12.2 hours or 11.4% of the estimated $21,380 remaining cost. The December 10 flight log shows 393.1 hours, leaving 106.9 to reach 500.
 - [Aviation Pilot Workbooks](https://nickrae.net/aviation-workbooks/) — FAA-aligned workbooks for private pilot, instrument, commercial, multi-engine, and VFR radio calls
 - [Instrument workbook sample](https://nickrae.net/aviation-workbooks/#instrument-sample) — Exercise 2.6, item 2 only: dual VOR check question and original answer, accessible HTML plus one-page PDF; First Edition 2026, Version 1.0 (February 2026), paperback interior PDF pages 46 and 153; this excerpt checked September 10, 2026 against 14 CFR 91.171(c) and FAA AIM 1-1-4, not a full-book review
 - The paid 50-card Private Pilot deck is temporarily unavailable during review. The five free scenarios remain available below.
